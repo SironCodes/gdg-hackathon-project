@@ -1,0 +1,2862 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Scrap — Electronics Collection &amp; Recovery</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='25' fill='white' stroke='%23222628' stroke-width='9'/%3E%3Ccircle cx='23' cy='26' r='3.5' fill='%23222628'/%3E%3Ccircle cx='41' cy='26' r='3.5' fill='%23222628'/%3E%3Cellipse cx='32' cy='40' rx='4.5' ry='7' fill='none' stroke='%23222628' stroke-width='3.5'/%3E%3C/svg%3E">
+<meta name="description" content="O Scrap is a hackathon concept for convenient electronics collection, intelligent sorting, and a marketplace that connects sorted batches with recovery companies.">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* =========================================================
+   1. Design tokens
+   ========================================================= */
+:root {
+  --charcoal: #17191a;
+  --charcoal-2: #23272a;
+  --charcoal-3: #2f3437;
+  --warm: #f8f6f0;
+  --warm-2: #efece3;
+  --paper: #ffffff;
+  --forest: #1d5a3c;
+  --forest-2: #2a7a52;
+  --forest-deep: #123826;
+  --lime: #a6d62a;
+  --lime-soft: #e9f8c4;
+  --ink: #1b1f1d;
+  --muted: #535b56;
+  --line: rgba(23, 25, 26, .12);
+  --cardboard: #c9945c;
+  --cardboard-dark: #8c6236;
+
+  --radius: 22px;
+  --radius-sm: 14px;
+  --shadow-sm: 0 1px 2px rgba(23,25,26,.06), 0 4px 14px rgba(23,25,26,.06);
+  --shadow: 0 2px 6px rgba(23,25,26,.06), 0 18px 40px rgba(23,25,26,.10);
+  --shadow-lg: 0 30px 80px rgba(10,14,12,.28);
+
+  --header-h: 72px;
+  --wrap: 1180px;
+  --ease: cubic-bezier(.2,.7,.2,1);
+  --focus: var(--forest);
+
+  color-scheme: light;
+}
+
+/* =========================================================
+   2. Base / reset
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  scroll-padding-top: calc(var(--header-h) + 16px);
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+body {
+  margin: 0;
+  background: var(--warm);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+body.modal-open { overflow: hidden; }
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3, h4 { line-height: 1.1; margin: 0 0 .5em; letter-spacing: -.02em; }
+p { margin: 0 0 1em; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: 16px; top: -60px; z-index: 100;
+  background: var(--charcoal); color: var(--warm); padding: 10px 16px; border-radius: 10px;
+  text-decoration: none; font-weight: 700; transition: top .2s;
+}
+.skip-link:focus { top: 12px; }
+
+.wrap { width: min(100% - 32px, var(--wrap)); margin-inline: auto; }
+.section { padding: clamp(72px, 10vw, 128px) 0; position: relative; }
+
+.icon {
+  width: 24px; height: 24px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.75;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* Section headings */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: .8rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--forest); margin-bottom: 16px;
+}
+.eyebrow::before {
+  content: ""; width: 22px; height: 3px; border-radius: 3px; background: var(--lime);
+  box-shadow: 0 0 0 1px rgba(29,90,60,.25);
+}
+.section-title { font-size: clamp(2rem, 4.4vw, 3.25rem); font-weight: 800; letter-spacing: -.035em; max-width: 18ch; }
+.section-lede { font-size: 1.15rem; color: var(--muted); max-width: 58ch; }
+.section-head { margin-bottom: clamp(36px, 5vw, 60px); }
+.section-head.center { text-align: center; }
+.section-head.center .section-title, .section-head.center .section-lede { margin-inline: auto; }
+
+/* =========================================================
+   3. Buttons, chips, badges
+   ========================================================= */
+.btn {
+  --btn-bg: var(--charcoal); --btn-fg: var(--warm);
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 12px 22px; border-radius: 999px;
+  border: 2px solid transparent; background: var(--btn-bg); color: var(--btn-fg);
+  font-weight: 700; font-size: 1rem; text-decoration: none; line-height: 1.2;
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease), background-color .2s, color .2s, border-color .2s;
+  white-space: nowrap;
+}
+.btn .icon { width: 20px; height: 20px; transition: transform .25s var(--ease); }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(23,25,26,.18); }
+.btn:hover .icon-arrow { transform: translateX(3px); }
+.btn:active { transform: translateY(0); box-shadow: none; }
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-primary { --btn-bg: var(--lime); --btn-fg: var(--charcoal); }
+.btn-primary:hover { --btn-bg: #b9e548; }
+.btn-dark { --btn-bg: var(--charcoal); --btn-fg: var(--warm); }
+.btn-dark:hover { --btn-bg: var(--forest); }
+.btn-ghost { --btn-bg: transparent; --btn-fg: var(--charcoal); border-color: rgba(23,25,26,.22); }
+.btn-ghost:hover { border-color: var(--charcoal); --btn-bg: rgba(23,25,26,.04); box-shadow: none; }
+.btn-ghost-light { --btn-bg: transparent; --btn-fg: var(--warm); border-color: rgba(248,246,240,.35); }
+.btn-ghost-light:hover { border-color: var(--warm); --btn-bg: rgba(248,246,240,.08); }
+.btn-sm { min-height: 40px; padding: 8px 16px; font-size: .95rem; }
+
+.demo-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  padding: 5px 10px; border-radius: 999px;
+  background: var(--lime-soft); color: var(--forest-deep); border: 1px solid rgba(29,90,60,.2);
+}
+.demo-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--forest-2); }
+
+.pause-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: rgba(255,255,255,.75); font-size: .82rem; font-weight: 700; color: var(--charcoal);
+  backdrop-filter: blur(6px);
+}
+.pause-btn:hover { background: var(--paper); }
+.pause-btn .icon { width: 16px; height: 16px; }
+.paused, .paused * { animation-play-state: paused !important; }
+
+/* =========================================================
+   4. Header / navigation
+   ========================================================= */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(248,246,240,.86);
+  backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: border-color .3s, box-shadow .3s;
+}
+.site-header.scrolled { border-color: var(--line); box-shadow: 0 6px 24px rgba(23,25,26,.06); }
+.nav { height: var(--header-h); display: flex; align-items: center; gap: 24px; }
+.wordmark { display: inline-flex; align-items: center; text-decoration: none; border-radius: 10px; flex: none; }
+.logo { width: 132px; height: 46px; transition: transform .4s var(--ease); }
+.wordmark:hover .logo { transform: rotate(-2deg) scale(1.04); }
+
+.nav-menu { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.nav-menu a.nav-link {
+  text-decoration: none; font-weight: 650; color: var(--charcoal);
+  padding: 10px 14px; border-radius: 999px; transition: background-color .2s;
+}
+.nav-menu a.nav-link:hover { background: rgba(23,25,26,.06); }
+.nav-menu .btn { margin-left: 8px; }
+.nav-toggle {
+  display: none; margin-left: auto; width: 46px; height: 46px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--paper); place-items: center;
+}
+.nav-toggle .icon-close { display: none; }
+.nav-toggle[aria-expanded="true"] .icon-menu { display: none; }
+.nav-toggle[aria-expanded="true"] .icon-close { display: block; }
+.nav-quick { display: none; }
+
+@media (max-width: 1020px) {
+  .nav-toggle { display: grid; }
+  .nav-quick { display: inline-flex; margin-left: auto; }
+  .nav-quick + .nav-toggle { margin-left: 0; }
+  .js .nav-menu {
+    position: absolute; left: 0; right: 0; top: 100%;
+    flex-direction: column; align-items: stretch; gap: 4px;
+    padding: 12px 16px 20px; margin: 0;
+    background: var(--warm); border-bottom: 1px solid var(--line);
+    box-shadow: 0 24px 40px rgba(23,25,26,.12);
+    opacity: 0; visibility: hidden; transform: translateY(-8px);
+    transition: opacity .25s var(--ease), transform .25s var(--ease), visibility 0s .25s;
+  }
+  .js .nav-menu.open {
+    opacity: 1; visibility: visible; transform: none;
+    transition: opacity .25s var(--ease), transform .25s var(--ease), visibility 0s;
+  }
+  .nav-menu a.nav-link { padding: 14px 12px; font-size: 1.1rem; border-radius: 12px; }
+  .nav-menu .btn { margin: 8px 0 0; }
+  html:not(.js) .nav-menu { flex-wrap: wrap; }
+}
+@media (max-width: 440px) {
+  .nav-quick { display: none; }
+  .nav-toggle { margin-left: auto !important; }
+}
+
+/* =========================================================
+   5. Hero
+   ========================================================= */
+.hero { padding: clamp(40px, 7vw, 88px) 0 clamp(64px, 8vw, 104px); position: relative; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; inset: auto -10% -40% auto; width: 60vw; height: 60vw;
+  background: radial-gradient(closest-side, rgba(166,214,42,.28), transparent);
+  pointer-events: none;
+}
+.hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(32px, 5vw, 64px); align-items: center; position: relative; }
+.hero-pill {
+  display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 6px 14px 6px 6px; border-radius: 999px; background: var(--paper);
+  border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+  font-size: .9rem; font-weight: 650; color: var(--muted); margin-bottom: 26px;
+}
+.hero-pill b {
+  background: var(--charcoal); color: var(--lime); border-radius: 999px; padding: 3px 10px;
+  font-size: .75rem; letter-spacing: .08em; text-transform: uppercase;
+}
+.hero h1 {
+  font-size: clamp(2.6rem, 6.4vw, 5rem); font-weight: 850; letter-spacing: -.045em; line-height: 1.0;
+  margin-bottom: 24px; max-width: 13ch;
+}
+.marker { position: relative; white-space: nowrap; z-index: 0; }
+.marker::after {
+  content: ""; position: absolute; left: -2%; right: -2%; bottom: .06em; height: .3em;
+  background: var(--lime); border-radius: 6px; z-index: -1;
+  transform-origin: left; animation: markerIn .9s .7s var(--ease) both;
+}
+@keyframes markerIn { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.hero-copy { font-size: clamp(1.1rem, 1.6vw, 1.3rem); color: var(--muted); max-width: 46ch; margin-bottom: 34px; }
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+.hero-points { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; color: var(--muted); font-size: .95rem; font-weight: 600; }
+.hero-points li { display: inline-flex; align-items: center; gap: 8px; }
+.hero-points .icon { width: 18px; height: 18px; color: var(--forest); stroke-width: 2.4; }
+
+/* Staggered entrance (pure CSS so content still appears without JS) */
+.rise { animation: rise .9s var(--ease) both; animation-delay: calc(var(--i, 0) * 110ms + 80ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+
+.hero-art-wrap { position: relative; }
+.hero-art-card {
+  position: relative; border-radius: 36px; background: var(--paper);
+  border: 1px solid var(--line); box-shadow: var(--shadow); padding: 12px;
+  animation: rise 1s .25s var(--ease) both;
+}
+.hero-art { width: 100%; height: auto; border-radius: 28px; background: #f3f5ec; }
+.hero-art-wrap .pause-btn { position: absolute; right: 22px; bottom: 22px; }
+.hero-float-tag {
+  position: absolute; display: inline-flex; align-items: center; gap: 8px;
+  background: var(--charcoal); color: var(--warm); font-size: .85rem; font-weight: 700;
+  padding: 10px 14px; border-radius: 14px; box-shadow: var(--shadow);
+  animation: floatY 6s ease-in-out infinite;
+}
+.hero-float-tag .icon { width: 18px; height: 18px; color: var(--lime); }
+.hero-float-tag.t1 { left: -18px; top: 14%; }
+.hero-float-tag.t2 { right: -14px; top: 44%; animation-delay: -3s; background: var(--lime); color: var(--charcoal); }
+.hero-float-tag.t2 .icon { color: var(--forest); }
+
+/* Hero SVG animations */
+.ha-spin { transform-box: view-box; transform-origin: 260px 215px; animation: spin 40s linear infinite; }
+.ha-counter { transform-box: fill-box; transform-origin: center; animation: spin 40s linear infinite reverse; }
+.ha-flow { animation: dashFlow 2.2s linear infinite; }
+.ha-hub-ring { transform-box: fill-box; transform-origin: center; animation: spin 18s linear infinite reverse; }
+.ha-blink { transform-box: fill-box; transform-origin: center; animation: blink 5s ease-in-out infinite; }
+@keyframes blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } }
+.ha-scan { animation: hubScan 2.6s ease-in-out infinite; }
+.ha-float { transform-box: fill-box; transform-origin: center; animation: floatY 5s ease-in-out infinite; }
+.ha-float.d2 { animation-delay: -1.6s; animation-duration: 6s; }
+.ha-float.d3 { animation-delay: -3.1s; animation-duration: 5.5s; }
+.ha-twinkle { transform-box: fill-box; transform-origin: center; animation: twinkle 3s ease-in-out infinite; }
+.ha-twinkle.d2 { animation-delay: -1.5s; }
+.ha-drop { animation: dropIn 4.5s var(--ease) infinite; opacity: 0; }
+.ha-drop.d2 { animation-delay: 1.5s; }
+.ha-drop.d3 { animation-delay: 3s; }
+.ha-box-glow { animation: boxGlow 4.5s ease-in-out infinite; opacity: 0; }
+.ha-box-glow.d2 { animation-delay: 1.5s; }
+.ha-box-glow.d3 { animation-delay: 3s; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes dashFlow { to { stroke-dashoffset: -40; } }
+@keyframes hubScan { 0%, 100% { transform: translateY(-34px); } 50% { transform: translateY(34px); } }
+@keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes twinkle { 0%, 100% { transform: scale(.7); opacity: .5; } 50% { transform: scale(1.1); opacity: 1; } }
+@keyframes dropIn {
+  0% { transform: translate(0, 0) scale(.9); opacity: 0; }
+  12% { opacity: 1; }
+  40% { transform: translate(calc(var(--dx) * .55), 14px) scale(.9); opacity: 1; }
+  70% { transform: translate(var(--dx), 54px) scale(.8); opacity: 1; }
+  84%, 100% { transform: translate(var(--dx), 78px) scale(.7); opacity: 0; }
+}
+@keyframes boxGlow { 0%, 62% { opacity: 0; } 74% { opacity: 1; } 100% { opacity: 0; } }
+
+/* =========================================================
+   6. How it works
+   ========================================================= */
+.how { background: var(--paper); border-block: 1px solid var(--line); }
+.step-kicker {
+  display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: .85rem;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--charcoal); margin-bottom: 18px;
+}
+.step-kicker .num {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--charcoal); color: var(--lime); font-size: .9rem; letter-spacing: 0;
+}
+.branch-head { text-align: center; }
+.branch { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: stretch; }
+.branch-card {
+  position: relative; background: var(--warm); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 30px; display: flex; flex-direction: column; gap: 4px;
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .3s;
+}
+.branch-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: rgba(29,90,60,.3); }
+.branch-card .tile {
+  width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center;
+  background: var(--charcoal); color: var(--lime); margin-bottom: 14px;
+}
+.branch-card .tile .icon { width: 28px; height: 28px; }
+.branch-card h3 { font-size: 1.4rem; }
+.branch-card p { color: var(--muted); }
+.branch-card .opt { font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--forest-2); }
+.branch-card .btn { align-self: flex-start; margin-top: auto; }
+.branch-card .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
+.tag {
+  font-size: .78rem; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+  background: var(--paper); border: 1px solid var(--line); color: var(--charcoal);
+}
+.tag.proposed { background: #fff6dc; border-color: #ecd9a0; color: #6b5110; }
+.or-pill {
+  align-self: center; width: 54px; height: 54px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--lime); color: var(--charcoal);
+  font-weight: 850; text-transform: uppercase; font-size: .85rem; letter-spacing: .06em;
+  box-shadow: 0 0 0 8px var(--paper), 0 0 0 9px var(--line);
+}
+.merge { width: 100%; height: 90px; display: block; }
+.merge path { fill: none; vector-effect: non-scaling-stroke; }
+.merge .m-base { stroke: var(--line); stroke-width: 3; }
+.merge .m-flow { stroke: var(--forest-2); stroke-width: 3; stroke-dasharray: 8 12; animation: dashFlow 1.4s linear infinite; }
+
+/* Route animation (truck) */
+.route {
+  position: relative; margin: 8px 0 56px; border-radius: 30px; overflow: hidden;
+  background: var(--warm); border: 1px solid var(--line);
+}
+.route-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 22px 26px 0;
+}
+.route-head h3 { margin: 0; font-size: 1.25rem; }
+.route-head p { margin: 2px 0 0; color: var(--muted); font-size: .95rem; }
+.route-scroller { overflow: hidden; }
+.route-scene { width: 100%; height: auto; display: block; }
+.route-scene text { font-family: inherit; }
+.route-legend {
+  display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 0 26px 22px; margin: 0; list-style: none;
+  font-size: .9rem; font-weight: 650; color: var(--muted);
+}
+.route-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.route-legend .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--forest-2); }
+.route-legend .dot.lime { background: var(--lime); box-shadow: 0 0 0 1px var(--forest); }
+.route-legend .dot.dark { background: var(--charcoal); }
+
+.rt-truck { animation: truckDrive 14s infinite; }
+.rt-bounce { animation: truckBounce .45s ease-in-out infinite alternate; }
+.rt-wheel { transform-box: fill-box; transform-origin: center; animation: spin .7s linear infinite; }
+.rt-puff { transform-box: fill-box; transform-origin: center; animation: puff 1.2s ease-out infinite; opacity: 0; }
+.rt-puff.d2 { animation-delay: .4s; }
+.rt-puff.d3 { animation-delay: .8s; }
+.rt-pkg-home { animation: pkgHome 14s infinite; }
+.rt-pkg-condo { animation: pkgCondo 14s infinite; }
+.rt-cargo1 { animation: cargo1 14s infinite; }
+.rt-cargo2 { animation: cargo2 14s infinite; }
+.rt-light { animation: whLight 14s infinite; }
+.rt-sign-glow { animation: whSign 14s infinite; }
+.rt-cloud { animation: cloudDrift 40s linear infinite; }
+.rt-cloud.d2 { animation-duration: 55s; animation-delay: -20s; }
+.rt-road { animation: roadDash 1s linear infinite; }
+
+@keyframes truckDrive {
+  0% { transform: translateX(-150px); animation-timing-function: cubic-bezier(.3,.0,.3,1); }
+  12%, 24% { transform: translateX(210px); animation-timing-function: cubic-bezier(.5,0,.3,1); }
+  40%, 52% { transform: translateX(625px); animation-timing-function: cubic-bezier(.5,0,.6,1); }
+  68%, 100% { transform: translateX(800px); }
+}
+@keyframes truckBounce { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
+@keyframes puff {
+  0% { transform: translate(0,0) scale(.4); opacity: .55; }
+  100% { transform: translate(-22px,-14px) scale(1.4); opacity: 0; }
+}
+@keyframes pkgHome {
+  0%, 14% { transform: translate(0,0) scale(1); opacity: 1; }
+  18% { transform: translate(28px,-78px) scale(.92); opacity: 1; }
+  21.5% { transform: translate(57px,-44px) scale(.7); opacity: 0; }
+  22%, 94% { transform: translate(0,0); opacity: 0; }
+  100% { transform: translate(0,0); opacity: 1; }
+}
+@keyframes pkgCondo {
+  0%, 42% { transform: translate(0,0) scale(1); opacity: 1; }
+  46% { transform: translate(28px,-78px) scale(.92); opacity: 1; }
+  49.5% { transform: translate(56px,-44px) scale(.7); opacity: 0; }
+  50%, 94% { transform: translate(0,0); opacity: 0; }
+  100% { transform: translate(0,0); opacity: 1; }
+}
+@keyframes cargo1 { 0%, 21% { opacity: 0; transform: translateY(-8px); } 22.5%, 97% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes cargo2 { 0%, 49% { opacity: 0; transform: translateY(-8px); } 50.5%, 97% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes whLight { 0%, 66% { opacity: .15; } 70%, 92% { opacity: 1; } 100% { opacity: .15; } }
+@keyframes whSign { 0%, 66% { opacity: 0; } 70%, 92% { opacity: .9; } 100% { opacity: 0; } }
+@keyframes cloudDrift { from { transform: translateX(-200px); } to { transform: translateX(1100px); } }
+@keyframes roadDash { to { stroke-dashoffset: -34; } }
+
+/* Timeline steps 2–6 */
+.timeline { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: 26px; }
+.timeline::before, .timeline::after {
+  content: ""; position: absolute; top: 8px; bottom: 8px; left: 27px; width: 4px; border-radius: 4px;
+}
+.timeline::before { background: var(--warm-2); }
+.timeline::after {
+  background: repeating-linear-gradient(to bottom, var(--forest-2) 0 12px, transparent 12px 30px);
+  background-size: 4px 30px; animation: flowDown 1.2s linear infinite; opacity: .7;
+}
+@keyframes flowDown { to { background-position: 0 30px; } }
+.step { display: grid; grid-template-columns: 58px 1fr; gap: 20px; align-items: start; position: relative; z-index: 1; }
+.step-node {
+  width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--charcoal); color: var(--lime); font-weight: 850; font-size: 1.05rem;
+  box-shadow: 0 0 0 7px var(--paper);
+  transition: transform .4s var(--ease);
+}
+.step:hover .step-node { transform: scale(1.08); }
+.step-card {
+  background: var(--warm); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px;
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease);
+}
+.step-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.step-card .row { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.step-card .tile {
+  width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; flex: none;
+  background: var(--lime-soft); color: var(--forest);
+}
+.step-card h3 { font-size: 1.3rem; margin: 0; }
+.step-card p { color: var(--muted); margin-bottom: 12px; }
+.step-card p:last-child { margin-bottom: 0; }
+.step-card .tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (min-width: 920px) {
+  .timeline::before, .timeline::after { left: 50%; transform: translateX(-50%); }
+  .step { grid-template-columns: 1fr 58px 1fr; gap: 32px; }
+  .step-node { grid-column: 2; grid-row: 1; margin-top: 18px; }
+  .step:nth-child(odd) .step-card { grid-column: 1; grid-row: 1; }
+  .step:nth-child(even) .step-card { grid-column: 3; grid-row: 1; }
+  .step-card { position: relative; }
+  .step:nth-child(odd) .step-card::after, .step:nth-child(even) .step-card::after {
+    content: ""; position: absolute; top: 46px; width: 32px; height: 3px; background: var(--line);
+  }
+  .step:nth-child(odd) .step-card::after { right: -33px; }
+  .step:nth-child(even) .step-card::after { left: -33px; }
+}
+@media (max-width: 919px) {
+  .merge { display: none; }
+  .branch { margin-bottom: 40px; }
+}
+@media (max-width: 760px) {
+  .branch { grid-template-columns: 1fr; }
+  .or-pill { justify-self: center; }
+  .route-head { padding: 18px 18px 0; }
+  .route-legend { padding: 0 18px 18px; }
+  .route-scroller { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .route-scene { width: 760px; max-width: none; }
+}
+
+/* =========================================================
+   7. What we collect
+   ========================================================= */
+.collect-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.collect-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.collect-top .section-head { margin-bottom: 0; }
+.collect-tools {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+  padding: 14px; border-radius: 22px; background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+  position: sticky; top: calc(var(--header-h) + 10px); z-index: 5;
+}
+.search { position: relative; flex: 1 1 260px; }
+.search .icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); width: 20px; height: 20px; pointer-events: none; }
+.search input {
+  width: 100%; min-height: 48px; padding: 10px 16px 10px 46px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--warm); font-size: 1rem;
+  transition: border-color .2s, box-shadow .2s, background-color .2s;
+}
+.search input:focus { outline: none; border-color: var(--forest); background: var(--paper); box-shadow: 0 0 0 4px rgba(29,90,60,.15); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 42px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line);
+  background: var(--paper); font-weight: 700; font-size: .93rem; color: var(--charcoal);
+  transition: background-color .2s, border-color .2s, color .2s, transform .2s var(--ease);
+}
+.chip:hover { border-color: var(--charcoal); transform: translateY(-1px); }
+.chip[aria-pressed="true"] { background: var(--charcoal); color: var(--lime); border-color: var(--charcoal); }
+.collect-count { margin: 0; color: var(--muted); font-weight: 600; font-size: .95rem; }
+
+.collect-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px;
+  transition: opacity .15s;
+}
+.collect-grid.is-updating { opacity: 0; }
+.collect-card {
+  position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 22px; display: flex; flex-direction: column; gap: 6px; min-height: 196px;
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .3s;
+}
+.collect-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: rgba(29,90,60,.35); }
+.cc-icon {
+  width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 10px;
+  background: var(--warm-2); color: var(--charcoal);
+  transition: background-color .3s, color .3s, transform .4s var(--ease);
+}
+.cc-icon .icon { width: 28px; height: 28px; }
+.collect-card:hover .cc-icon { background: var(--charcoal); color: var(--lime); transform: rotate(-6deg); }
+.collect-card h3 { font-size: 1.12rem; margin: 0; }
+.collect-card p { color: var(--muted); font-size: .95rem; margin: 0; }
+.cc-tag { margin-top: auto; padding-top: 12px; font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--forest-2); }
+.collect-card.special { background: #fffaf0; border-color: #ecd9a0; }
+.collect-card.special .cc-tag { color: #7a5b10; }
+.collect-card.enter { animation: cardIn .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms); }
+@keyframes cardIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+
+.collect-empty {
+  text-align: center; padding: 48px 24px; border-radius: var(--radius); border: 2px dashed rgba(23,25,26,.18);
+  background: var(--paper); animation: cardIn .4s var(--ease) both;
+}
+.collect-empty .tile { width: 64px; height: 64px; border-radius: 20px; margin: 0 auto 16px; display: grid; place-items: center; background: var(--warm-2); }
+.collect-empty .tile .icon { width: 30px; height: 30px; }
+.collect-empty h3 { font-size: 1.35rem; }
+.collect-empty p { color: var(--muted); max-width: 52ch; margin: 0 auto 20px; }
+
+.notice {
+  display: flex; gap: 16px; align-items: flex-start; padding: 20px 22px; border-radius: var(--radius-sm);
+  background: #fff6dc; border: 1px solid #ecd9a0; color: #4a3a0c;
+}
+.notice .icon { color: #8a6a12; margin-top: 2px; }
+.notice p { margin: 0; }
+.notice strong { color: #2f2406; }
+
+/* =========================================================
+   8. Sorting demo
+   ========================================================= */
+.sort { background: var(--charcoal); color: var(--warm); --focus: var(--lime); overflow: hidden; }
+.sort .eyebrow { color: var(--lime); }
+.sort .section-lede { color: #b9bfba; }
+.sort-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 28px; align-items: start; }
+.sort-panel {
+  background: var(--charcoal-2); border: 1px solid rgba(255,255,255,.08); border-radius: var(--radius); padding: 24px;
+}
+.sort-panel fieldset { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
+.sort-panel legend { font-weight: 800; margin-bottom: 14px; font-size: 1.05rem; padding: 0; }
+.samples { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sample { position: relative; }
+.sample:last-child { grid-column: 1 / -1; }
+.sample input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sample label {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; cursor: pointer;
+  border: 1.5px solid rgba(255,255,255,.12); background: var(--charcoal-3); font-weight: 700;
+  transition: border-color .2s, background-color .2s, transform .2s var(--ease);
+}
+.sample label:hover { border-color: rgba(166,214,42,.6); transform: translateY(-1px); }
+.sample input:checked + label { border-color: var(--lime); background: rgba(166,214,42,.12); }
+.sample input:checked + label .icon { color: var(--lime); }
+.sample input:focus-visible + label { outline: 3px solid var(--lime); outline-offset: 3px; }
+.sample input:disabled + label { cursor: not-allowed; opacity: .6; transform: none; }
+.sort-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.sort-actions .btn { flex: 1 1 auto; }
+.sort-status { margin: 18px 0 0; font-size: .95rem; color: #c9cec9; min-height: 3em; }
+.sort-disclaimer { margin: 16px 0 0; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.08); font-size: .85rem; color: #a9b0aa; }
+
+.station {
+  position: relative; border-radius: 28px; padding: 20px; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, #2b3134 0%, #1c1f21 70%);
+  border: 1px solid rgba(255,255,255,.08); box-shadow: var(--shadow-lg);
+}
+.station-label {
+  display: inline-flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 800;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--charcoal); background: var(--lime);
+  padding: 6px 12px; border-radius: 999px;
+}
+.station-label .icon { width: 16px; height: 16px; }
+.station-top { position: relative; height: 210px; margin-top: 8px; }
+.belt {
+  position: absolute; left: -20px; right: -20px; bottom: 0; height: 20px; border-radius: 4px;
+  background: repeating-linear-gradient(90deg, #3c4245 0 18px, #2e3336 18px 36px);
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.08), 0 6px 0 #111;
+}
+.station.running .belt { animation: beltMove .5s linear infinite; }
+@keyframes beltMove { to { background-position: 36px 0; } }
+.scanner {
+  position: absolute; left: 50%; bottom: 20px; width: 150px; height: 160px; transform: translateX(-50%);
+  border-radius: 16px 16px 0 0; z-index: 4; pointer-events: none;
+}
+.scanner::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  border: 2px solid rgba(166,214,42,.35); border-bottom: 0;
+  background: linear-gradient(to bottom, rgba(166,214,42,.06), transparent 60%);
+  transition: border-color .3s, background-color .3s;
+}
+.scanner-cam {
+  position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
+  width: 58px; height: 26px; border-radius: 10px; background: #3a4144; border: 2px solid rgba(166,214,42,.5);
+  display: grid; place-items: center;
+}
+.scanner-cam::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #6b7477; transition: background-color .3s, box-shadow .3s; }
+.scanner-tag { position: absolute; top: 18px; left: 0; right: 0; text-align: center; font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(166,214,42,.75); }
+.scan-line {
+  position: absolute; left: 8px; right: 8px; top: 34px; height: 3px; border-radius: 3px;
+  background: var(--lime); box-shadow: 0 0 16px 4px rgba(166,214,42,.55); opacity: 0;
+}
+.scanner.scanning::before { border-color: var(--lime); background: linear-gradient(to bottom, rgba(166,214,42,.16), rgba(166,214,42,.02)); }
+.scanner.scanning .scanner-cam::after { background: var(--lime); box-shadow: 0 0 10px var(--lime); }
+.scanner.scanning .scan-line { opacity: 1; animation: scanSweep 1.1s ease-in-out 2 alternate; }
+.scanner.matched::before { border-color: var(--lime); }
+@keyframes scanSweep { from { transform: translateY(0); } to { transform: translateY(116px); } }
+
+.demo-item {
+  position: absolute; left: 0; top: 0; z-index: 3; width: 78px; height: 78px; border-radius: 18px;
+  display: grid; place-items: center; background: var(--warm); color: var(--charcoal);
+  box-shadow: 0 10px 24px rgba(0,0,0,.4);
+  transition: transform .9s cubic-bezier(.55,.05,.3,1), opacity .35s;
+  will-change: transform;
+}
+.demo-item .icon { width: 44px; height: 44px; stroke-width: 1.6; }
+.demo-item.no-trans { transition: none; }
+.demo-item.dropping { transition: transform .55s cubic-bezier(.5,0,.75,0), opacity .5s .1s; opacity: 0; }
+
+.readout {
+  margin: 22px 0 18px; min-height: 118px; padding: 16px 18px; border-radius: 16px;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+  transition: border-color .3s, background-color .3s;
+}
+.readout.active { border-color: rgba(166,214,42,.45); background: rgba(166,214,42,.06); }
+.readout-k { font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #a9b0aa; margin: 0 0 4px; }
+.readout-v { font-size: 1.35rem; font-weight: 800; margin: 0 0 6px; color: var(--warm); }
+.readout-v.pop { animation: pop .45s var(--ease); }
+@keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.readout-note { font-size: .9rem; color: #c3c9c4; margin: 0; }
+.bins { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.bin {
+  position: relative; border-radius: 6px 6px 16px 16px; padding: 30px 6px 12px; text-align: center;
+  background: linear-gradient(to bottom, #2c3235, #24292b); border: 1.5px solid rgba(255,255,255,.1); border-top: 0;
+  transition: border-color .3s, box-shadow .3s, transform .3s var(--ease);
+}
+.bin::before {
+  content: ""; position: absolute; left: -2px; right: -2px; top: 0; height: 10px; border-radius: 4px;
+  background: #3d4447; box-shadow: inset 0 -2px 0 rgba(0,0,0,.3);
+}
+.bin-name { display: block; font-weight: 800; font-size: .88rem; line-height: 1.2; }
+.bin-sub { display: block; font-size: .7rem; color: #a9b0aa; margin-top: 2px; line-height: 1.2; }
+.bin-count {
+  display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px; margin-top: 10px;
+  border-radius: 999px; background: rgba(255,255,255,.08); font-weight: 800; font-size: .9rem;
+}
+.bin.hit { border-color: var(--lime); box-shadow: 0 0 0 3px rgba(166,214,42,.18), 0 -10px 30px rgba(166,214,42,.15); animation: binHit .5s var(--ease); }
+.bin.hit .bin-count { background: var(--lime); color: var(--charcoal); }
+.bin.target .bin-name { color: var(--lime); }
+.bin.battery .bin-name { color: #ffd479; }
+@keyframes binHit { 0% { transform: translateY(0); } 40% { transform: translateY(5px); } 100% { transform: translateY(0); } }
+
+@media (max-width: 960px) { .sort-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+  .station { padding: 14px; }
+  .station-top { height: 190px; }
+  .scanner { width: 112px; height: 140px; }
+  .demo-item { width: 62px; height: 62px; border-radius: 14px; }
+  .demo-item .icon { width: 34px; height: 34px; }
+  .bins { gap: 6px; }
+  .bin { padding: 24px 2px 10px; }
+  .bin-name { font-size: .72rem; }
+  .bin-sub { display: none; }
+  .samples { grid-template-columns: 1fr 1fr; }
+  @keyframes scanSweep { from { transform: translateY(0); } to { transform: translateY(96px); } }
+}
+
+/* =========================================================
+   9. Marketplace
+   ========================================================= */
+.market-head { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: end; margin-bottom: 48px; }
+.market-head .section-head { margin: 0; }
+.market-head .note { color: var(--muted); border-left: 3px solid var(--lime); padding-left: 16px; margin: 0; }
+.lots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.lot {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 26px; overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease);
+}
+.lot:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+.lot-art { width: 100%; height: auto; background: var(--warm-2); transition: transform .6s var(--ease); }
+.lot-art-wrap { overflow: hidden; position: relative; }
+.lot:hover .lot-art { transform: scale(1.04); }
+.lot-art-wrap .demo-badge { position: absolute; left: 14px; top: 14px; }
+.lot-body { padding: 22px 24px 26px; display: flex; flex-direction: column; flex: 1; }
+.lot-cat { font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--forest-2); margin-bottom: 6px; }
+.lot h3 { font-size: 1.35rem; }
+.lot ul { margin: 0 0 22px; padding: 0; list-style: none; color: var(--muted); font-size: .95rem; display: grid; gap: 6px; }
+.lot li { display: flex; gap: 10px; align-items: flex-start; }
+.lot li .icon { width: 18px; height: 18px; margin-top: 3px; color: var(--forest-2); stroke-width: 2.2; }
+.lot .btn { margin-top: auto; align-self: flex-start; }
+@media (max-width: 980px) {
+  .lots { grid-template-columns: 1fr 1fr; }
+  .market-head { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) { .lots { grid-template-columns: 1fr; } }
+
+/* =========================================================
+   10. Pickup band
+   ========================================================= */
+.pickup-band {
+  display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center;
+  background: var(--lime); border-radius: 36px; padding: clamp(28px, 5vw, 60px); position: relative; overflow: hidden;
+}
+.pickup-band::after {
+  content: ""; position: absolute; right: -80px; top: -80px; width: 280px; height: 280px; border-radius: 50%;
+  border: 40px solid rgba(29,90,60,.12); pointer-events: none;
+}
+.pickup-band .eyebrow { color: var(--forest-deep); }
+.pickup-band .eyebrow::before { background: var(--forest-deep); box-shadow: none; }
+.pickup-band h2 { font-size: clamp(1.9rem, 4vw, 2.9rem); font-weight: 850; letter-spacing: -.035em; color: var(--charcoal); }
+.pickup-band p { color: #2c3a20; font-size: 1.08rem; }
+.pickup-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; position: relative; z-index: 1; }
+.pickup-steps li {
+  display: flex; gap: 14px; align-items: center; background: rgba(255,255,255,.55);
+  border-radius: 18px; padding: 14px 18px; font-weight: 650; color: var(--charcoal);
+  transition: transform .3s var(--ease), background-color .3s;
+}
+.pickup-steps li:hover { transform: translateX(6px); background: rgba(255,255,255,.8); }
+.pickup-steps .n { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--charcoal); color: var(--lime); font-weight: 800; flex: none; }
+@media (max-width: 820px) { .pickup-band { grid-template-columns: 1fr; } }
+
+/* =========================================================
+   11. FAQ
+   ========================================================= */
+.faq-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
+.faq-list { display: grid; gap: 12px; }
+.faq-item { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; transition: box-shadow .3s, border-color .3s; }
+.faq-item.open { box-shadow: var(--shadow-sm); border-color: rgba(29,90,60,.3); }
+.faq-item h3 { margin: 0; font-size: 1.1rem; }
+.faq-q {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 20px 22px; background: none; border: 0; text-align: left; font-weight: 750; font-size: 1.08rem;
+  border-radius: 18px; letter-spacing: -.01em;
+}
+.faq-q .chev {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--warm-2); transition: transform .35s var(--ease), background-color .3s, color .3s;
+}
+.faq-q .chev .icon { width: 18px; height: 18px; stroke-width: 2.2; }
+.faq-item.open .chev { transform: rotate(180deg); background: var(--charcoal); color: var(--lime); }
+.faq-a { display: grid; grid-template-rows: 1fr; }
+.faq-a > div { overflow: hidden; }
+.faq-a p { padding: 0 22px; color: var(--muted); }
+.faq-a > div > :last-child { padding-bottom: 22px; margin-bottom: 0; }
+.js .faq-a { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .35s var(--ease), visibility 0s .35s; }
+.js .faq-item.open .faq-a { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .35s var(--ease), visibility 0s; }
+@media (max-width: 820px) { .faq-grid { grid-template-columns: 1fr; } }
+
+/* =========================================================
+   12. Final CTA + footer
+   ========================================================= */
+.final { background: var(--forest-deep); color: var(--warm); text-align: center; --focus: var(--lime); overflow: hidden; }
+.final-inner { position: relative; z-index: 1; }
+.final h2 { font-size: clamp(2.2rem, 5.6vw, 4.4rem); font-weight: 850; letter-spacing: -.045em; max-width: 16ch; margin: 0 auto 20px; }
+.final h2 span { color: var(--lime); }
+.final p { color: #c3d3c8; font-size: 1.15rem; max-width: 50ch; margin: 0 auto 32px; }
+.final-ctas { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.final-rings { position: absolute; inset: 0; pointer-events: none; opacity: .5; }
+.final-rings circle { fill: none; stroke: rgba(166,214,42,.18); stroke-width: 1.5; stroke-dasharray: 4 10; }
+.final-rings .r1 { animation: dashFlow 6s linear infinite; }
+.final-rings .r2 { animation: dashFlow 9s linear infinite reverse; }
+.site-footer { background: var(--charcoal); color: #b9bfba; padding: 40px 0; font-size: .95rem; --focus: var(--lime); }
+.footer-inner { display: flex; flex-wrap: wrap; gap: 20px 40px; justify-content: space-between; align-items: center; }
+.site-footer .wordmark { background: var(--warm); padding: 8px 14px; border-radius: 14px; }
+.site-footer .logo { width: 115px; height: 40px; }
+.site-footer p { margin: 0; max-width: 60ch; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 0; padding: 0; }
+.footer-links a { color: var(--warm); text-decoration: none; font-weight: 600; }
+.footer-links a:hover { color: var(--lime); text-decoration: underline; }
+
+/* =========================================================
+   13. Modals (native <dialog>)
+   ========================================================= */
+.modal {
+  padding: 0; border: 0; background: transparent; color: var(--ink);
+  width: min(100% - 24px, 640px); max-width: none; max-height: calc(100dvh - 24px);
+  overflow: visible;
+}
+.modal::backdrop { background: rgba(12,16,14,.62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.modal[open]::backdrop { animation: fadeIn .3s ease both; }
+.modal.closing::backdrop { animation: fadeOut .22s ease both; }
+.modal-panel {
+  position: relative; background: var(--warm); border-radius: 28px; box-shadow: var(--shadow-lg);
+  max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain;
+  padding: clamp(24px, 4vw, 36px);
+}
+.modal[open] .modal-panel { animation: modalIn .38s var(--ease) both; }
+.modal.closing .modal-panel { animation: modalOut .22s ease both; }
+@keyframes modalIn { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes modalOut { to { opacity: 0; transform: translateY(14px) scale(.98); } }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes fadeOut { to { opacity: 0; } }
+.modal-x {
+  position: absolute; right: 16px; top: 16px; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--paper); display: grid; place-items: center; z-index: 2;
+  transition: transform .3s var(--ease), background-color .2s, color .2s;
+}
+.modal-x:hover { transform: rotate(90deg); background: var(--charcoal); color: var(--lime); }
+.modal h2 { font-size: clamp(1.6rem, 3.6vw, 2.1rem); font-weight: 850; letter-spacing: -.03em; padding-right: 48px; }
+.modal-lede { color: var(--muted); }
+.modal-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+/* Lot modal */
+.lot-modal-art { border-radius: 20px; overflow: hidden; margin: 0 0 20px; }
+.lot-modal-art svg { width: 100%; height: auto; }
+.lot-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.lot-meta .lot-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; color: var(--muted); }
+.modal h3 { font-size: 1.05rem; margin: 22px 0 10px; }
+.check-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.check-list li { display: flex; gap: 10px; align-items: flex-start; }
+.check-list .icon { width: 18px; height: 18px; margin-top: 4px; color: var(--forest-2); stroke-width: 2.4; }
+.lot-dl { display: grid; grid-template-columns: max-content 1fr; gap: 10px 20px; margin: 0; padding: 18px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); }
+.lot-dl dt { font-weight: 800; font-size: .9rem; }
+.lot-dl dd { margin: 0; color: var(--muted); font-size: .95rem; }
+@media (max-width: 520px) { .lot-dl { grid-template-columns: 1fr; gap: 2px; } .lot-dl dd { margin-bottom: 10px; } }
+.fine { font-size: .88rem; color: var(--muted); margin: 16px 0 0; }
+
+/* Pickup form */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field.full { grid-column: 1 / -1; }
+.field label, .field legend { font-weight: 750; font-size: .95rem; padding: 0; }
+.field .req { color: #9b2c1f; }
+.field .opt { font-weight: 500; color: var(--muted); }
+.field input, .field select, .field textarea {
+  width: 100%; min-height: 48px; padding: 11px 14px; border-radius: 14px; border: 1.5px solid rgba(23,25,26,.2);
+  background: var(--paper); font-size: 1rem; transition: border-color .2s, box-shadow .2s;
+}
+.field textarea { min-height: 96px; resize: vertical; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--forest); box-shadow: 0 0 0 4px rgba(29,90,60,.16); }
+.field [aria-invalid="true"] { border-color: #b3261e; box-shadow: 0 0 0 3px rgba(179,38,30,.12); }
+.field-error { margin: 0; font-size: .86rem; font-weight: 650; color: #a3231b; min-height: 0; }
+.field-error:empty { display: none; }
+fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.seg label {
+  display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; border-radius: 14px;
+  border: 1.5px solid rgba(23,25,26,.2); background: var(--paper); font-weight: 650; cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+.seg input { accent-color: var(--forest); width: 18px; height: 18px; margin: 0; }
+.seg label:has(input:checked) { border-color: var(--forest); background: var(--lime-soft); }
+.seg.invalid label { border-color: #b3261e; }
+.privacy-note {
+  display: flex; gap: 10px; align-items: flex-start; font-size: .88rem; color: var(--muted);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 18px;
+}
+.privacy-note .icon { width: 18px; height: 18px; margin-top: 2px; color: var(--forest-2); }
+.form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+@media (max-width: 560px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .seg { grid-template-columns: 1fr; }
+  .form-actions .btn, .modal-actions .btn { flex: 1 1 100%; }
+}
+.form-success { text-align: center; padding: 20px 0 6px; }
+.success-mark {
+  width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 22px; display: grid; place-items: center;
+  background: var(--lime); color: var(--charcoal); animation: pop .5s var(--ease) both;
+}
+.success-mark .icon { width: 40px; height: 40px; stroke-width: 2.6; }
+.success-mark path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: drawCheck .5s .25s ease forwards; }
+@keyframes drawCheck { to { stroke-dashoffset: 0; } }
+.form-success h2 { padding: 0; max-width: 20ch; margin-inline: auto; }
+.form-success h2:focus { outline: none; }
+.form-success p { color: var(--muted); max-width: 46ch; margin: 0 auto; }
+.form-success .modal-actions { justify-content: center; }
+
+/* =========================================================
+   14. Scroll reveal (only hides content when JS is running)
+   ========================================================= */
+.js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0ms); }
+.js .reveal.in { opacity: 1; transform: none; }
+
+/* =========================================================
+   14b. Value estimator
+   ========================================================= */
+.estimate { background: var(--paper); border-block: 1px solid var(--line); }
+.est-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 36px; }
+.est-head .section-head { margin: 0; }
+.est-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.est-panel { background: var(--warm); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; min-width: 0; }
+.est-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+.presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.presets .lbl { font-weight: 700; font-size: .9rem; color: var(--muted); margin-right: 2px; }
+.presets .chip { min-height: 38px; padding: 6px 14px; font-size: .88rem; }
+.unit-toggle { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); }
+.unit-toggle button { min-height: 36px; min-width: 50px; border: 0; border-radius: 999px; background: transparent; font-weight: 800; transition: background-color .2s, color .2s; }
+.unit-toggle button[aria-pressed="true"] { background: var(--charcoal); color: var(--lime); }
+.est-cols, .est-row { display: grid; grid-template-columns: minmax(0, 1fr) 130px 108px; gap: 12px; align-items: center; }
+.est-cols { font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 12px 8px; }
+.est-rows { display: grid; gap: 6px; }
+.est-row {
+  padding: 10px 12px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line);
+  transition: border-color .25s, box-shadow .25s;
+}
+.est-row.has-weight { border-color: rgba(29,90,60,.4); box-shadow: inset 4px 0 0 var(--forest-2); }
+.est-row.flash { animation: rowFlash .6s var(--ease); }
+@keyframes rowFlash { 0% { background: var(--lime-soft); } 100% { background: var(--paper); } }
+.est-name { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.est-name .tile { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--warm-2); flex: none; }
+.est-name .tile .icon { width: 20px; height: 20px; }
+.est-name b { display: block; font-size: .95rem; line-height: 1.2; }
+.est-name small { display: block; color: var(--muted); font-size: .8rem; line-height: 1.3; }
+.est-row.separate { background: #fffaf0; border-color: #ecd9a0; }
+.est-row.separate .tile { background: #fff0c7; }
+.est-na { font-size: .8rem; font-weight: 700; color: #7a5b10; }
+.mlabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.num-input { position: relative; }
+.num-input input {
+  width: 100%; min-height: 42px; padding: 8px 40px 8px 12px; border-radius: 12px;
+  border: 1.5px solid rgba(23,25,26,.2); background: var(--paper); font-size: .98rem; font-variant-numeric: tabular-nums;
+  transition: border-color .2s, box-shadow .2s;
+}
+.num-input input:focus { outline: none; border-color: var(--forest); box-shadow: 0 0 0 4px rgba(29,90,60,.15); }
+.num-input .suffix, .num-input .prefix { position: absolute; top: 50%; transform: translateY(-50%); font-size: .8rem; font-weight: 700; color: var(--muted); pointer-events: none; }
+.num-input .suffix { right: 12px; }
+.num-input .prefix { left: 11px; }
+.num-input.rate input { padding: 8px 10px 8px 24px; background: var(--warm); border-style: dashed; }
+.est-assume { margin-top: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); }
+.est-assume summary { cursor: pointer; padding: 14px 16px; font-weight: 750; list-style: none; display: flex; justify-content: space-between; align-items: center; border-radius: 14px; }
+.est-assume summary::-webkit-details-marker { display: none; }
+.est-assume summary .icon { width: 18px; height: 18px; transition: transform .3s var(--ease); }
+.est-assume[open] summary .icon { transform: rotate(180deg); }
+.assume-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 0 16px 16px; align-items: end; }
+.assume-grid label { display: block; font-size: .85rem; font-weight: 700; margin-bottom: 6px; }
+.assume-grid .btn { grid-column: 1 / -1; justify-self: start; }
+
+.est-results {
+  position: sticky; top: calc(var(--header-h) + 16px);
+  background: var(--charcoal); color: var(--warm); border-radius: 26px; padding: 26px;
+  box-shadow: var(--shadow); --focus: var(--lime);
+}
+.est-k { font-size: .76rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #b9bfba; margin: 0 0 6px; }
+.est-big { font-size: clamp(2.4rem, 5vw, 3.4rem); font-weight: 850; letter-spacing: -.04em; line-height: 1; margin: 0 0 10px; color: var(--lime); font-variant-numeric: tabular-nums; }
+.est-range { color: #c9cec9; font-size: .95rem; margin: 0 0 22px; }
+.compare { display: grid; gap: 14px; margin-bottom: 20px; }
+.cmp-top { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; font-weight: 700; margin-bottom: 6px; }
+.cmp-top span:last-child { font-variant-numeric: tabular-nums; }
+.cmp-track, .bd-track { border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden; }
+.cmp-track { height: 14px; }
+.cmp-bar, .bd-bar { height: 100%; width: 0; border-radius: 0 4px 4px 0; transition: width .6s var(--ease); }
+.cmp-bar.mixed { background: #848c88; }
+.cmp-bar.sorted, .bd-bar { background: var(--lime); }
+.est-uplift {
+  display: flex; gap: 12px; align-items: center; padding: 14px 16px; margin-bottom: 18px;
+  border-radius: 16px; background: rgba(166,214,42,.1); border: 1px solid rgba(166,214,42,.35); font-size: .95rem;
+}
+.est-uplift .icon { color: var(--lime); }
+.est-uplift strong { color: var(--lime); }
+.est-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
+.est-stat { background: var(--charcoal-2); border-radius: 14px; padding: 12px; min-width: 0; }
+.est-stat b { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.est-stat span { font-size: .76rem; color: #a9b0aa; line-height: 1.3; display: block; }
+.breakdown h3 { font-size: 1rem; margin: 0 0 12px; }
+.bd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.bd-item { border-radius: 8px; cursor: default; }
+.bd-item:hover .bd-bar, .bd-item:focus-visible .bd-bar { background: #c4ec5a; }
+.bd-top { display: flex; justify-content: space-between; gap: 10px; font-size: .88rem; margin-bottom: 4px; }
+.bd-top span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
+.bd-track { height: 10px; }
+.est-empty { color: #b9bfba; font-size: .95rem; padding: 14px 16px; border: 1.5px dashed rgba(255,255,255,.18); border-radius: 14px; margin: 0; }
+.est-note { font-size: .82rem; color: #a9b0aa; margin: 18px 0 0; }
+.est-results .btn { width: 100%; margin-top: 18px; }
+.est-tip {
+  position: fixed; z-index: 60; pointer-events: none; max-width: 260px;
+  background: var(--warm); color: var(--charcoal); padding: 8px 12px; border-radius: 10px;
+  font-size: .85rem; font-weight: 650; box-shadow: var(--shadow); opacity: 0; transition: opacity .15s;
+}
+.est-tip.show { opacity: 1; }
+@media (max-width: 980px) {
+  .est-grid { grid-template-columns: 1fr; }
+  .est-results { position: static; }
+}
+@media (max-width: 640px) {
+  .est-panel { padding: 16px; }
+  .est-cols { display: none; }
+  .est-row { grid-template-columns: 1fr 1fr; }
+  .est-name { grid-column: 1 / -1; }
+  .mlabel { position: static; width: auto; height: auto; clip: auto; display: block; font-size: .74rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .assume-grid { grid-template-columns: 1fr; }
+  .est-stat b { font-size: 1rem; }
+}
+
+/* =========================================================
+   15. Responsive hero
+   ========================================================= */
+@media (max-width: 920px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-art-wrap { max-width: 520px; width: 100%; margin-inline: auto; }
+  .hero-float-tag.t1 { left: -6px; }
+  .hero-float-tag.t2 { right: -6px; }
+}
+@media (max-width: 480px) {
+  .hero-ctas .btn { width: 100%; }
+  .hero-float-tag { font-size: .75rem; padding: 8px 10px; }
+  .hero-float-tag.t1 { top: 4%; }
+}
+
+/* =========================================================
+   16. Reduced motion
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important; transition-duration: .001ms !important; transition-delay: 0ms !important;
+  }
+  .js .reveal { opacity: 1; transform: none; }
+  /* Show static, meaningful frames instead of end states */
+  .ha-drop, .ha-box-glow { animation: none !important; opacity: 0; }
+  .rt-truck { animation: none !important; transform: translateX(625px); }
+  .rt-pkg-home, .rt-pkg-condo { animation: none !important; opacity: 0; }
+  .rt-cargo1, .rt-cargo2 { animation: none !important; opacity: 1; }
+  .rt-light { animation: none !important; opacity: .6; }
+  .rt-sign-glow, .rt-puff { animation: none !important; opacity: 0; }
+  .rt-cloud { animation: none !important; }
+  .pause-btn { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     SVG icon sprite (all icons are original line drawings)
+     ========================================================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- O Scrap logo: computer behind the O mascot, cable forming the S, then CRAP -->
+    <symbol id="logo-oscrap" viewBox="60 14 470 164">
+      <g stroke="#222628" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M70 72L106 52l2 80-36 2z" fill="#d9dad4"/>
+        <path d="M74 146l78-6 4 28-78 4z" fill="#d9dad4"/>
+        <path d="M104 30l26-9 82 9 3 100-105 2z" fill="#e4e5df"/>
+        <path d="M139 36l66 6 1 36-64-2z" fill="#5b605f"/>
+      </g>
+      <path d="M80 98h14M80 105h14M80 112h14" stroke="#555a59" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M110 158h16" stroke="#555a59" stroke-width="4" stroke-linecap="round"/>
+      <path d="M205 160c9 2 17 0 25-4" stroke="#222628" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M228 152l8-2M229 159h8" stroke="#e8902a" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="180" cy="120" r="44" fill="#fff" stroke="#222628" stroke-width="13"/>
+      <circle cx="163" cy="106" r="5.5" fill="#fff" stroke="#222628" stroke-width="3.5"/><circle cx="163" cy="106" r="2" fill="#222628"/>
+      <circle cx="198" cy="106" r="5.5" fill="#fff" stroke="#222628" stroke-width="3.5"/><circle cx="198" cy="106" r="2" fill="#222628"/>
+      <ellipse cx="180" cy="131" rx="7" ry="11" fill="#fff" stroke="#222628" stroke-width="4"/>
+      <path d="M240 140c12 16 48 10 44-14-3-22-42-14-43-34-1-22 29-26 43-16l10-8" fill="none" stroke="#222628" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M240 140c12 16 48 10 44-14-3-22-42-14-43-34-1-22 29-26 43-16l10-8" fill="none" stroke="#9fd22a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="translate(300 60) rotate(-40)">
+        <path d="M6-5h14M6 5h14" stroke="#222628" stroke-width="9" stroke-linecap="round"/>
+        <path d="M6-5h14M6 5h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+        <rect x="-12" y="-11" width="20" height="22" rx="3" fill="#9fd22a" stroke="#222628" stroke-width="4"/>
+        <path d="M-4-11v22" stroke="#222628" stroke-width="3"/>
+      </g>
+      <text x="304" y="152" font-family="'Arial Black', 'Arial Rounded MT Bold', system-ui, sans-serif" font-weight="900" font-size="92" fill="#222628" textLength="216" lengthAdjust="spacingAndGlyphs">CRAP</text>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 16.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></symbol>
+    <symbol id="i-motherboard" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6.5" y="6.5" width="6" height="6" rx="1"/><path d="M16 7h2M16 10h2M16 13h2M6.5 16.5h11"/></symbol>
+    <symbol id="i-ram" viewBox="0 0 24 24"><rect x="2" y="6.5" width="20" height="9.5" rx="1.5"/><path d="M5 9.5h2.5v3.5H5zM9.5 9.5H12v3.5H9.5zM14 9.5h2.5v3.5H14z"/><path d="M4.5 16v2.5M7.5 16v2.5M10.5 16v2.5M13.5 16v2.5M16.5 16v2.5M19.5 16v2.5"/></symbol>
+    <symbol id="i-drive" viewBox="0 0 24 24"><rect x="3.5" y="3" width="17" height="18" rx="2"/><circle cx="12" cy="10.5" r="4.5"/><circle cx="12" cy="10.5" r="1"/><path d="M7.5 17.5h.01M16.5 17.5h.01"/></symbol>
+    <symbol id="i-gpu" viewBox="0 0 24 24"><rect x="2" y="5.5" width="20" height="11.5" rx="2"/><circle cx="8" cy="11.25" r="3.2"/><circle cx="16" cy="11.25" r="3.2"/><path d="M5 17v2.5h7V17"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-psu" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="9.5" cy="12" r="4"/><path d="M9.5 8v8M5.5 12h8"/><path d="M17.5 8.5v.01M16.5 12.5h2v3h-2z"/></symbol>
+    <symbol id="i-cable" viewBox="0 0 24 24"><rect x="15.5" y="3" width="6" height="4.5" rx="1"/><path d="M17 3V1.5M20 3V1.5M18.5 7.5v2a4 4 0 0 1-4 4h-5a4 4 0 0 0-4 4v1.5"/><rect x="3" y="19" width="5" height="3.5" rx="1"/></symbol>
+    <symbol id="i-circuit" viewBox="0 0 24 24"><path d="M3 6h6l3 3h4M3 12h9M3 18h6l3-3h4"/><circle cx="18" cy="9" r="2"/><circle cx="14" cy="12" r="2"/><circle cx="18" cy="15" r="2"/></symbol>
+    <symbol id="i-peripherals" viewBox="0 0 24 24"><rect x="2" y="9" width="13.5" height="9" rx="1.5"/><path d="M5 12h.01M8 12h.01M11 12h.01M12.5 12h.01M5 15h7.5"/><rect x="17.5" y="10" width="4.5" height="8" rx="2.25"/><path d="M19.75 10V7.5c0-2-2-2.5-3-4"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 10.5v3"/><path d="M11.5 9l-3 3.2h4L9.5 15.5"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10.5 18.5h3"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2.5 19.5h19L20 15H4z"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="5" rx="1"/><rect x="3" y="10" width="18" height="5" rx="1"/><rect x="3" y="17" width="18" height="4" rx="1"/><path d="M6.5 5.5h.01M6.5 12.5h.01M6.5 19h.01M14 5.5h4M14 12.5h4"/></symbol>
+    <symbol id="i-router" viewBox="0 0 24 24"><rect x="2" y="13" width="20" height="7" rx="2"/><path d="M6 13V5M18 13V5M6 16.5h.01M9.5 16.5h.01M14.5 16.5h3.5"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5"/><circle cx="12" cy="14.5" r="4"/><circle cx="12" cy="6.5" r="1.5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2.5L9 4h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-smarthome" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M8.8 15a4.5 4.5 0 0 1 6.4 0M10.6 17.4a1.9 1.9 0 0 1 2.8 0"/></symbol>
+    <symbol id="i-appliance" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><rect x="5" y="8" width="10" height="8" rx="1"/><path d="M18.5 9h.01M18.5 12h.01M18.5 15h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-dropbox" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M7 13h10M12 2v6M9.5 5.5L12 8l2.5-2.5"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9h16l-1.5-5h-13zM5 9v11h14V9M10 20v-6h4v6"/></symbol>
+    <symbol id="i-cycle" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9M4 13a8 8 0 0 0 14.3 4.9"/><path d="M5 3v4h4M19 21v-4h-4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-person-check" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 11l2 2 4-4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- =========================================================
+     Header / navigation
+     ========================================================= -->
+<header class="site-header" id="top">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="wordmark" href="#top" aria-label="O Scrap, back to top">
+      <svg class="logo" aria-hidden="true"><use href="#logo-oscrap"/></svg>
+    </a>
+
+    <button class="btn btn-primary btn-sm nav-quick" type="button" data-open="pickup">Request Pickup</button>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Open menu">
+      <svg class="icon icon-menu" aria-hidden="true"><use href="#i-menu"/></svg>
+      <svg class="icon icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+
+    <div class="nav-menu" id="navMenu">
+      <a class="nav-link" href="#how">How It Works</a>
+      <a class="nav-link" href="#collect">What We Collect</a>
+      <a class="nav-link" href="#marketplace">Marketplace</a>
+      <a class="nav-link" href="#estimate">Estimator</a>
+      <button class="btn btn-dark" type="button" data-open="pickup">Request Pickup
+        <svg class="icon icon-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- =========================================================
+     Hero
+     ========================================================= -->
+<section class="hero" aria-labelledby="heroTitle">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="hero-pill rise" style="--i:0"><b>Hackathon concept</b> Electronics collection &amp; recovery</p>
+      <h1 id="heroTitle" class="rise" style="--i:1">Your old tech deserves a <span class="marker">second spark.</span></h1>
+      <p class="hero-copy rise" style="--i:2">Convenient electronics collection, intelligent sorting, and a new destination for forgotten devices.</p>
+      <div class="hero-ctas rise" style="--i:3">
+        <a class="btn btn-dark" href="#collect">Explore What We Collect
+          <svg class="icon icon-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </a>
+        <button class="btn btn-primary" type="button" data-open="pickup">Request a Bulk Pickup</button>
+      </div>
+      <ul class="hero-points rise" style="--i:4">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Drop-off boxes for small items</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Complimentary bulk pickup</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Sorted lots for recovery buyers</li>
+      </ul>
+    </div>
+
+    <div class="hero-art-wrap">
+      <div class="hero-art-card" id="heroArt">
+        <!-- Original illustration: devices orbit a collection loop, pass a scanning hub and drop into sorting boxes -->
+        <svg class="hero-art" viewBox="0 0 520 500" role="img" aria-labelledby="heroArtTitle">
+          <title id="heroArtTitle">Phones, laptops and computer parts travel around a circular collection loop, pass a scanning hub, and drop into labelled sorting boxes.</title>
+          <defs>
+            <g id="h-phone"><rect x="-15" y="-26" width="30" height="52" rx="6" fill="#17191a"/><rect x="-11" y="-20" width="22" height="37" rx="2" fill="#a6d62a"/><rect x="-4" y="20" width="8" height="2.5" rx="1.25" fill="#f8f6f0"/></g>
+            <g id="h-laptop"><rect x="-26" y="-21" width="52" height="34" rx="4" fill="#17191a"/><rect x="-21" y="-16" width="42" height="24" rx="1.5" fill="#2a7a52"/><path d="M-5 -8 l4 4 l7 -8" stroke="#a6d62a" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-32 13h64l-4 8h-56z" fill="#3a403d"/></g>
+            <g id="h-chip"><path d="M-9 -22v5M-3 -22v5M3 -22v5M9 -22v5M-9 17v5M-3 17v5M3 17v5M9 17v5M-22 -9h5M-22 -3h5M-22 3h5M-22 9h5M17 -9h5M17 -3h5M17 3h5M17 9h5" stroke="#1d5a3c" stroke-width="2.5" stroke-linecap="round"/><rect x="-17" y="-17" width="34" height="34" rx="5" fill="#1d5a3c"/><rect x="-9" y="-9" width="18" height="18" rx="2.5" fill="#a6d62a"/></g>
+            <g id="h-ram"><rect x="-30" y="-11" width="60" height="20" rx="3" fill="#2a7a52"/><rect x="-25" y="-7" width="10" height="11" rx="1.5" fill="#17191a"/><rect x="-11" y="-7" width="10" height="11" rx="1.5" fill="#17191a"/><rect x="3" y="-7" width="10" height="11" rx="1.5" fill="#17191a"/><rect x="17" y="-7" width="8" height="11" rx="1.5" fill="#17191a"/><path d="M-26 9v4M-20 9v4M-14 9v4M-8 9v4M-2 9v4M4 9v4M10 9v4M16 9v4M22 9v4" stroke="#a6d62a" stroke-width="2"/></g>
+            <g id="h-gpu"><rect x="-31" y="-16" width="62" height="32" rx="6" fill="#17191a"/><circle cx="-14" cy="0" r="10.5" fill="#2f3437" stroke="#a6d62a" stroke-width="2"/><circle cx="14" cy="0" r="10.5" fill="#2f3437" stroke="#a6d62a" stroke-width="2"/><path d="M-14 -7v14M-21 0h14M14 -7v14M7 0h14" stroke="#6d7578" stroke-width="2"/></g>
+            <g id="h-spark"><path d="M0 -10l2.6 7.4 7.4 2.6-7.4 2.6L0 10l-2.6-7.4L-10 0l7.4-2.6z" fill="#a6d62a"/></g>
+            <clipPath id="hubClip"><circle cx="260" cy="215" r="50"/></clipPath>
+          </defs>
+
+          <!-- Backdrop -->
+          <circle cx="260" cy="215" r="200" fill="#e7eedb"/>
+          <circle cx="260" cy="215" r="200" fill="none" stroke="#d6e1c4" stroke-width="2" stroke-dasharray="2 8"/>
+
+          <!-- Collection loop -->
+          <circle cx="260" cy="215" r="150" fill="none" stroke="#1d5a3c" stroke-opacity=".14" stroke-width="30"/>
+          <circle class="ha-flow" cx="260" cy="215" r="150" fill="none" stroke="#1d5a3c" stroke-width="2.5" stroke-dasharray="8 12" stroke-linecap="round"/>
+
+          <!-- Hub: scanning + sorting -->
+          <circle cx="260" cy="215" r="66" fill="#17191a"/>
+          <!-- The O Scrap mascot as the sorting hub -->
+          <circle cx="260" cy="215" r="44" fill="#ffffff"/>
+          <g class="ha-blink">
+            <circle cx="243" cy="200" r="7" fill="#fff" stroke="#17191a" stroke-width="4"/><circle cx="243" cy="200" r="2.6" fill="#17191a"/>
+            <circle cx="277" cy="200" r="7" fill="#fff" stroke="#17191a" stroke-width="4"/><circle cx="277" cy="200" r="2.6" fill="#17191a"/>
+          </g>
+          <ellipse cx="260" cy="229" rx="9" ry="14" fill="#fff" stroke="#17191a" stroke-width="5"/>
+          <circle class="ha-hub-ring" cx="260" cy="215" r="57" fill="none" stroke="#a6d62a" stroke-width="2" stroke-dasharray="3 7"/>
+          <g clip-path="url(#hubClip)">
+            <rect class="ha-scan" x="205" y="213" width="110" height="3" fill="#a6d62a" opacity=".85"/>
+          </g>
+
+          <!-- Orbiting devices -->
+          <g class="ha-spin">
+            <g transform="translate(260 65)"><g class="ha-counter"><use href="#h-phone"/></g></g>
+            <g transform="translate(390 140)"><g class="ha-counter"><use href="#h-laptop"/></g></g>
+            <g transform="translate(390 290)"><g class="ha-counter"><use href="#h-chip"/></g></g>
+            <g transform="translate(260 365)"><g class="ha-counter"><use href="#h-ram"/></g></g>
+            <g transform="translate(130 290)"><g class="ha-counter"><use href="#h-gpu"/></g></g>
+            <g transform="translate(130 140)"><g class="ha-counter"><use href="#h-phone"/></g></g>
+          </g>
+
+          <!-- Chute -->
+          <path d="M232 392h56l-10 16h-36z" fill="#17191a" opacity=".85"/>
+
+          <!-- Items dropping into boxes (drawn before boxes so boxes hide them) -->
+          <g class="ha-drop" style="--dx:-130px"><g transform="translate(260 398) scale(.55)"><use href="#h-phone"/></g></g>
+          <g class="ha-drop d2" style="--dx:0px"><g transform="translate(260 398) scale(.5)"><use href="#h-laptop"/></g></g>
+          <g class="ha-drop d3" style="--dx:130px"><g transform="translate(260 398) scale(.55)"><use href="#h-chip"/></g></g>
+
+          <!-- Sorting boxes -->
+          <g transform="translate(130 452)">
+            <rect class="ha-box-glow" x="-58" y="-36" width="116" height="74" rx="12" fill="#a6d62a" opacity=".5"/>
+            <path d="M-52 -28h104l10-12h-124z" fill="#2a7a52"/>
+            <rect x="-52" y="-28" width="104" height="58" rx="7" fill="#1d5a3c"/>
+            <rect x="-38" y="-8" width="76" height="22" rx="5" fill="#f8f6f0"/>
+            <text x="0" y="7.5" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" letter-spacing="1.2" fill="#17191a">PHONES</text>
+          </g>
+          <g transform="translate(260 452)">
+            <rect class="ha-box-glow d2" x="-58" y="-36" width="116" height="74" rx="12" fill="#a6d62a" opacity=".5"/>
+            <path d="M-52 -28h104l10-12h-124z" fill="#2a7a52"/>
+            <rect x="-52" y="-28" width="104" height="58" rx="7" fill="#1d5a3c"/>
+            <rect x="-38" y="-8" width="76" height="22" rx="5" fill="#f8f6f0"/>
+            <text x="0" y="7.5" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" letter-spacing="1.2" fill="#17191a">LAPTOPS</text>
+          </g>
+          <g transform="translate(390 452)">
+            <rect class="ha-box-glow d3" x="-58" y="-36" width="116" height="74" rx="12" fill="#a6d62a" opacity=".5"/>
+            <path d="M-52 -28h104l10-12h-124z" fill="#2a7a52"/>
+            <rect x="-52" y="-28" width="104" height="58" rx="7" fill="#1d5a3c"/>
+            <rect x="-38" y="-8" width="76" height="22" rx="5" fill="#f8f6f0"/>
+            <text x="0" y="7.5" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" letter-spacing="1.2" fill="#17191a">PARTS</text>
+          </g>
+
+          <!-- Floating accents -->
+          <g class="ha-float" transform="translate(52 70)"><g transform="scale(.55)"><use href="#h-chip"/></g></g>
+          <g class="ha-float d2" transform="translate(470 82)"><g transform="scale(.6)"><use href="#h-ram"/></g></g>
+          <g class="ha-twinkle" transform="translate(470 380)"><use href="#h-spark"/></g>
+          <g class="ha-twinkle d2" transform="translate(48 360)"><g transform="scale(.7)"><use href="#h-spark"/></g></g>
+          <g class="ha-float d3" transform="translate(455 230)"><circle r="6" fill="#1d5a3c" opacity=".35"/></g>
+        </svg>
+        <button class="pause-btn" type="button" data-pause-target="heroArt" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause animation</span>
+        </button>
+      </div>
+      <div class="hero-float-tag t1" aria-hidden="true"><svg class="icon"><use href="#i-scan"/></svg>Identify &amp; sort</div>
+      <div class="hero-float-tag t2" aria-hidden="true"><svg class="icon"><use href="#i-layers"/></svg>Labelled lots</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     How it works
+     ========================================================= -->
+<section class="section how" id="how" aria-labelledby="howTitle">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <p class="eyebrow">How it works</p>
+      <h2 class="section-title" id="howTitle">From your drawer to a second life</h2>
+      <p class="section-lede">Two easy ways to hand off electronics, one shared process to sort them and get them to people who can reuse or recover them.</p>
+    </div>
+
+    <!-- Step 1: two collection branches -->
+    <div class="branch-head reveal">
+      <p class="step-kicker"><span class="num">1</span>Choose your collection option</p>
+    </div>
+    <div class="branch">
+      <article class="branch-card reveal">
+        <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-dropbox"/></svg></span>
+        <span class="opt">Option A · Small items</span>
+        <h3>Drop it in a collection box</h3>
+        <div class="tag-row"><span class="tag proposed">Proposed locations</span></div>
+        <p>Leave phones, cables, chargers and other small electronics in an O Scrap box placed near community mailboxes or in condo mailbox rooms.</p>
+        <a class="btn btn-ghost btn-sm" href="#collect">See accepted items</a>
+      </article>
+      <div class="or-pill reveal" aria-hidden="true">or</div>
+      <article class="branch-card reveal" style="--d:120ms">
+        <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg></span>
+        <span class="opt">Option B · Larger loads</span>
+        <h3>Request a complimentary bulk pickup</h3>
+        <div class="tag-row"><span class="tag">Households</span><span class="tag">Businesses</span></div>
+        <p>Clearing out a home office, storage room or workplace? Tell us what you have and we'll arrange a collection date.</p>
+        <button class="btn btn-dark btn-sm" type="button" data-open="pickup">Request a Bulk Pickup</button>
+      </article>
+    </div>
+
+    <!-- Branches join into one shared path -->
+    <svg class="merge" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true">
+      <path class="m-base" d="M250 0 C250 60 500 30 500 90"/>
+      <path class="m-base" d="M750 0 C750 60 500 30 500 90"/>
+      <path class="m-flow" d="M250 0 C250 60 500 30 500 90"/>
+      <path class="m-flow" d="M750 0 C750 60 500 30 500 90"/>
+    </svg>
+
+    <!-- Animated delivery route -->
+    <figure class="route reveal" id="routeScene">
+      <div class="route-head">
+        <div>
+          <h3>Follow a collection run</h3>
+          <p>An illustrated route from a pickup location and a collection box to our sorting facility.</p>
+        </div>
+        <button class="pause-btn" type="button" data-pause-target="routeScene" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause animation</span>
+        </button>
+      </div>
+      <div class="route-scroller">
+        <svg class="route-scene" viewBox="0 0 1000 290" role="img" aria-labelledby="routeTitle">
+          <title id="routeTitle">An O Scrap truck stops at a house to collect a package, stops at a condo collection box to collect another, then drives into the sorting facility, where the lights switch on.</title>
+          <defs>
+            <g id="pkg">
+              <rect x="0" y="0" width="22" height="19" rx="2.5" fill="#c9945c" stroke="#8c6236" stroke-width="1.5"/>
+              <path d="M11 0v19M0 6h22" stroke="#8c6236" stroke-width="1.5"/>
+            </g>
+          </defs>
+
+          <!-- Sky & clouds -->
+          <rect x="0" y="0" width="1000" height="290" fill="#f8f6f0"/>
+          <circle cx="96" cy="64" r="26" fill="#a6d62a" opacity=".55"/>
+          <g class="rt-cloud"><path d="M0 70a14 14 0 0 1 26-6 11 11 0 0 1 20 6z" fill="#e6e9df" transform="translate(120 0)"/></g>
+          <g class="rt-cloud d2"><path d="M0 50a16 16 0 0 1 30-7 12 12 0 0 1 22 7z" fill="#e6e9df" transform="translate(300 0)"/></g>
+
+          <!-- Ground & road -->
+          <rect x="0" y="206" width="1000" height="84" fill="#e3ead7"/>
+          <rect x="0" y="210" width="1000" height="44" fill="#2a2e2c"/>
+          <path class="rt-road" d="M0 232H1000" stroke="#f8f6f0" stroke-width="3" stroke-dasharray="18 16" opacity=".7"/>
+
+          <!-- Trees -->
+          <g fill="#2a7a52"><circle cx="40" cy="168" r="20"/><circle cx="58" cy="180" r="15"/></g>
+          <rect x="44" y="184" width="5" height="24" fill="#3a403d"/>
+          <g fill="#2a7a52"><circle cx="352" cy="172" r="18"/><circle cx="368" cy="184" r="12"/></g>
+          <rect x="355" y="186" width="5" height="22" fill="#3a403d"/>
+
+          <!-- House (pickup location) -->
+          <g>
+            <rect x="120" y="128" width="104" height="80" rx="3" fill="#ffffff" stroke="#17191a" stroke-width="3"/>
+            <path d="M108 132L172 84l64 48z" fill="#1d5a3c" stroke="#17191a" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="152" y="166" width="26" height="42" rx="2" fill="#17191a"/>
+            <rect x="132" y="146" width="16" height="16" rx="2" fill="#e9f8c4" stroke="#17191a" stroke-width="2"/>
+            <rect x="194" y="146" width="16" height="16" rx="2" fill="#e9f8c4" stroke="#17191a" stroke-width="2"/>
+            <rect x="122" y="52" width="100" height="24" rx="12" fill="#17191a"/>
+            <text x="172" y="68.5" text-anchor="middle" font-size="12" font-weight="800" fill="#f8f6f0">Bulk pickup</text>
+          </g>
+          <g class="rt-pkg-home"><use href="#pkg" x="180" y="189"/></g>
+
+          <!-- Condo with mailbox room + collection box -->
+          <g>
+            <rect x="430" y="70" width="120" height="138" rx="3" fill="#ffffff" stroke="#17191a" stroke-width="3"/>
+            <g fill="#e9f8c4" stroke="#17191a" stroke-width="1.5">
+              <rect x="444" y="84" width="18" height="14" rx="2"/><rect x="481" y="84" width="18" height="14" rx="2"/><rect x="518" y="84" width="18" height="14" rx="2"/>
+              <rect x="444" y="110" width="18" height="14" rx="2"/><rect x="481" y="110" width="18" height="14" rx="2"/><rect x="518" y="110" width="18" height="14" rx="2"/>
+              <rect x="444" y="136" width="18" height="14" rx="2"/><rect x="518" y="136" width="18" height="14" rx="2"/>
+            </g>
+            <rect x="474" y="162" width="32" height="46" rx="2" fill="#17191a"/>
+            <rect x="470" y="150" width="40" height="9" rx="2" fill="#1d5a3c"/>
+            <!-- Collection box -->
+            <rect x="556" y="172" width="28" height="36" rx="4" fill="#1d5a3c" stroke="#17191a" stroke-width="2"/>
+            <rect x="562" y="180" width="16" height="3" rx="1.5" fill="#a6d62a"/>
+            <path d="M570 192l2.2 5 5 2-5 2-2.2 5-2.2-5-5-2 5-2z" fill="#a6d62a" transform="translate(0 -4) scale(1)"/>
+            <rect x="452" y="40" width="136" height="24" rx="12" fill="#17191a"/>
+            <text x="520" y="56.5" text-anchor="middle" font-size="12" font-weight="800" fill="#f8f6f0">Collection box</text>
+          </g>
+          <g class="rt-pkg-condo"><use href="#pkg" x="591" y="189"/></g>
+
+          <!-- Truck (drawn before the warehouse so it disappears inside) -->
+          <g class="rt-truck">
+            <g transform="translate(0 197)">
+              <circle class="rt-puff" cx="-6" cy="-6" r="6" fill="#b9bfba"/>
+              <circle class="rt-puff d2" cx="-6" cy="-6" r="6" fill="#b9bfba"/>
+              <circle class="rt-puff d3" cx="-6" cy="-6" r="6" fill="#b9bfba"/>
+              <g class="rt-bounce">
+                <rect x="0" y="-64" width="88" height="56" rx="7" fill="#f8f6f0" stroke="#17191a" stroke-width="3"/>
+                <rect x="8" y="-56" width="54" height="28" rx="4" fill="#dfe7d6" stroke="#17191a" stroke-width="1.5"/>
+                <g class="rt-cargo1"><use href="#pkg" x="12" y="-49"/></g>
+                <g class="rt-cargo2"><use href="#pkg" x="36" y="-49"/></g>
+                <circle cx="75" cy="-43" r="8" fill="#fff" stroke="#17191a" stroke-width="3.5"/>
+                <circle cx="72" cy="-45" r="1.4" fill="#17191a"/><circle cx="78" cy="-45" r="1.4" fill="#17191a"/>
+                <ellipse cx="75" cy="-40.5" rx="1.6" ry="2.4" fill="none" stroke="#17191a" stroke-width="1.3"/>
+                <text x="44" y="-14" text-anchor="middle" font-size="10" font-weight="900" letter-spacing="1.5" fill="#1d5a3c">O SCRAP</text>
+                <path d="M88 -46h22l14 18v20H88z" fill="#1d5a3c" stroke="#17191a" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M94 -41h13l9 12H94z" fill="#e9f8c4"/>
+                <rect x="119" y="-22" width="6" height="6" rx="1.5" fill="#a6d62a"/>
+                <rect x="-3" y="-11" width="130" height="8" rx="3" fill="#17191a"/>
+              </g>
+              <g class="rt-wheel"><circle cx="24" cy="0" r="13" fill="#17191a"/><circle cx="24" cy="0" r="5" fill="#f8f6f0"/><path d="M24 -9v18M15 0h18" stroke="#6d7578" stroke-width="2"/></g>
+              <g class="rt-wheel"><circle cx="102" cy="0" r="13" fill="#17191a"/><circle cx="102" cy="0" r="5" fill="#f8f6f0"/><path d="M102 -9v18M93 0h18" stroke="#6d7578" stroke-width="2"/></g>
+            </g>
+          </g>
+
+          <!-- Sorting facility -->
+          <g>
+            <rect class="rt-sign-glow" x="760" y="30" width="236" height="60" rx="30" fill="#a6d62a" opacity="0"/>
+            <path d="M780 98l36-30 36 30 36-30 36 30 36-30 22 18V210H780z" fill="#dcd9cf" stroke="#17191a" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="780" y="98" width="220" height="112" fill="#ebe8df" stroke="#17191a" stroke-width="3"/>
+            <rect x="798" y="138" width="78" height="72" rx="3" fill="#17191a"/>
+            <path d="M798 148h78M798 158h78" stroke="#2f3437" stroke-width="2"/>
+            <rect x="790" y="108" width="140" height="22" rx="5" fill="#1d5a3c"/>
+            <text x="860" y="123.5" text-anchor="middle" font-size="11" font-weight="800" letter-spacing="1.2" fill="#f8f6f0">SORTING FACILITY</text>
+            <rect x="900" y="144" width="38" height="26" rx="3" fill="#2f3437"/>
+            <rect x="946" y="144" width="38" height="26" rx="3" fill="#2f3437"/>
+            <rect class="rt-light" x="900" y="144" width="38" height="26" rx="3" fill="#a6d62a"/>
+            <rect class="rt-light" x="946" y="144" width="38" height="26" rx="3" fill="#a6d62a"/>
+            <rect x="900" y="180" width="84" height="30" rx="3" fill="#dcd9cf" stroke="#17191a" stroke-width="2"/>
+            <g class="rt-light"><path d="M942 50l3.6 10.4L956 64l-10.4 3.6L942 78l-3.6-10.4L928 64l10.4-3.6z" fill="#1d5a3c"/></g>
+          </g>
+        </svg>
+      </div>
+      <ul class="route-legend">
+        <li><span class="dot dark"></span>Bulk pickup from a home or business</li>
+        <li><span class="dot"></span>Collection box emptied on a schedule</li>
+        <li><span class="dot lime"></span>Delivered to the sorting facility</li>
+      </ul>
+    </figure>
+
+    <!-- Steps 2–6 -->
+    <ol class="timeline" start="2">
+      <li class="step reveal">
+        <span class="step-node" aria-hidden="true">02</span>
+        <div class="step-card">
+          <div class="row"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg></span><h3>Scheduled transportation</h3></div>
+          <p>Collection boxes are emptied on a regular schedule, and bulk pickups are collected on the agreed date. Everything travels to our sorting facility.</p>
+          <p>We're exploring Canada Post as a possible future collection partner. This is a proposal only; no partnership exists today.</p>
+          <div class="tag-row"><span class="tag proposed">Proposed future partner</span></div>
+        </div>
+      </li>
+      <li class="step reveal">
+        <span class="step-node" aria-hidden="true">03</span>
+        <div class="step-card">
+          <div class="row"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg></span><h3>Identify and sort</h3></div>
+          <p>A camera and an AI-assisted system suggest categories for visible devices and components. A team member checks each result before anything moves on.</p>
+          <div class="tag-row"><span class="tag">AI-assisted</span><span class="tag">Human verified</span></div>
+        </div>
+      </li>
+      <li class="step reveal">
+        <span class="step-node" aria-hidden="true">04</span>
+        <div class="step-card">
+          <div class="row"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></span><h3>Create sorted batches</h3></div>
+          <p>Similar items are grouped into clearly labelled lots, such as memory by generation or cables by type, so buyers know what they're getting.</p>
+        </div>
+      </li>
+      <li class="step reveal">
+        <span class="step-node" aria-hidden="true">05</span>
+        <div class="step-card">
+          <div class="row"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-store"/></svg></span><h3>Connect with buyers</h3></div>
+          <p>Recovery and refurbishment companies browse available batches through our marketplace and choose the lots that fit their work.</p>
+          <a class="btn btn-ghost btn-sm" href="#marketplace">Preview the marketplace</a>
+        </div>
+      </li>
+      <li class="step reveal">
+        <span class="step-node" aria-hidden="true">06</span>
+        <div class="step-card">
+          <div class="row"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-cycle"/></svg></span><h3>Give materials another life</h3></div>
+          <p>Suitable devices can be reused or refurbished. Remaining items go toward material recovery, so useful materials stay in circulation.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- =========================================================
+     What we collect
+     ========================================================= -->
+<section class="section" id="collect" aria-labelledby="collectTitle">
+  <div class="wrap collect-layout">
+    <div class="collect-top">
+      <div class="section-head reveal">
+        <p class="eyebrow">What we collect</p>
+        <h2 class="section-title" id="collectTitle">If it plugs in or powers on, ask us.</h2>
+        <p class="section-lede">From a single cable to a full server rack. Search below or filter by group.</p>
+      </div>
+    </div>
+
+    <div class="collect-tools reveal" role="search">
+      <div class="search">
+        <label for="collectSearch" class="sr-only">Search what we collect</label>
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="collectSearch" type="search" placeholder="Search, e.g. RAM, router, headphones" autocomplete="off" aria-controls="collectGrid">
+      </div>
+      <div class="chips" role="group" aria-label="Filter by group">
+        <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
+        <button class="chip" type="button" data-filter="computers" aria-pressed="false">Computers &amp; Components</button>
+        <button class="chip" type="button" data-filter="devices" aria-pressed="false">Devices &amp; Accessories</button>
+        <button class="chip" type="button" data-filter="power" aria-pressed="false">Batteries &amp; Appliances</button>
+      </div>
+    </div>
+    <p class="collect-count" id="collectCount" aria-live="polite">Showing all 18 categories</p>
+
+    <ul class="collect-grid" id="collectGrid">
+      <li class="collect-card reveal" data-group="computers" data-keywords="mainboard logic board desktop pc">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-motherboard"/></svg></span>
+        <h3>Motherboards</h3><p>Desktop and laptop boards, sorted by age and type.</p>
+        <span class="cc-tag">Computers &amp; Components</span>
+      </li>
+      <li class="collect-card reveal" data-group="computers" data-keywords="ram ddr ddr2 ddr3 ddr4 ddr5 dimm sodimm memory stick">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-ram"/></svg></span>
+        <h3>RAM / Memory</h3><p>Memory modules, grouped by generation and capacity.</p>
+        <span class="cc-tag">Computers &amp; Components</span>
+      </li>
+      <li class="collect-card reveal" data-group="computers" data-keywords="hdd ssd nvme hard drive disk storage">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-drive"/></svg></span>
+        <h3>Storage drives</h3><p>Hard drives and SSDs, sorted by type and capacity.</p>
+        <span class="cc-tag">Computers &amp; Components</span>
+      </li>
+      <li class="collect-card reveal" data-group="computers" data-keywords="gpu video card graphics">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-gpu"/></svg></span>
+        <h3>Graphics cards</h3><p>GPUs, grouped by model and specifications.</p>
+        <span class="cc-tag">Computers &amp; Components</span>
+      </li>
+      <li class="collect-card reveal" data-group="computers" data-keywords="screen display lcd led monitor">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></span>
+        <h3>Monitors</h3><p>Computer displays and screens of any size.</p>
+        <span class="cc-tag">Computers &amp; Components</span>
+      </li>
+      <li class="collect-card reveal" data-group="computers" data-keywords="psu power supply adapter brick charger">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-psu"/></svg></span>
+        <h3>Power supplies</h3><p>Internal PSUs and external power adapters.</p>
+        <span class="cc-tag">Computers &amp; Components</span>
+      </li>
+      <li class="collect-card reveal" data-group="computers" data-keywords="pcb circuit board module electronics">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-circuit"/></svg></span>
+        <h3>Circuit boards</h3><p>Loose boards and modules from other electronics.</p>
+        <span class="cc-tag">Computers &amp; Components</span>
+      </li>
+      <li class="collect-card reveal" data-group="computers" data-keywords="laptop notebook ultrabook macbook chromebook computer">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-laptop"/></svg></span>
+        <h3>Laptops</h3><p>Notebooks of any age or condition.</p>
+        <span class="cc-tag">Computers &amp; Components</span>
+      </li>
+      <li class="collect-card reveal" data-group="computers" data-keywords="server rack enterprise data centre center blade">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span>
+        <h3>Server racks</h3><p>Rack-mounted servers and enterprise hardware. Best suited to bulk pickup.</p>
+        <span class="cc-tag">Computers &amp; Components</span>
+      </li>
+      <li class="collect-card reveal" data-group="devices" data-keywords="cable cord hdmi usb ethernet displayport charger wire">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-cable"/></svg></span>
+        <h3>Cables</h3><p>Power, video, USB and network cables, grouped by type.</p>
+        <span class="cc-tag">Devices &amp; Accessories</span>
+      </li>
+      <li class="collect-card reveal" data-group="devices" data-keywords="mouse mice keyboard headphones headset microphone mic webcam peripheral">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-peripherals"/></svg></span>
+        <h3>Peripherals</h3><p>Mice, keyboards, headphones and microphones.</p>
+        <span class="cc-tag">Devices &amp; Accessories</span>
+      </li>
+      <li class="collect-card reveal" data-group="devices" data-keywords="phone smartphone mobile cell iphone android tablet">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>
+        <h3>Phones</h3><p>Smartphones and older mobile phones.</p>
+        <span class="cc-tag">Devices &amp; Accessories</span>
+      </li>
+      <li class="collect-card reveal" data-group="devices" data-keywords="router modem wifi wi-fi switch access point network">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-router"/></svg></span>
+        <h3>Routers</h3><p>Routers, modems, switches and access points.</p>
+        <span class="cc-tag">Devices &amp; Accessories</span>
+      </li>
+      <li class="collect-card reveal" data-group="devices" data-keywords="speaker audio bluetooth soundbar">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg></span>
+        <h3>Speakers</h3><p>Bluetooth, desktop and home speakers.</p>
+        <span class="cc-tag">Devices &amp; Accessories</span>
+      </li>
+      <li class="collect-card reveal" data-group="devices" data-keywords="camera webcam camcorder dslr photo">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg></span>
+        <h3>Cameras</h3><p>Digital cameras, webcams and camcorders.</p>
+        <span class="cc-tag">Devices &amp; Accessories</span>
+      </li>
+      <li class="collect-card reveal" data-group="devices" data-keywords="smart home iot plug hub thermostat doorbell assistant">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-smarthome"/></svg></span>
+        <h3>Smart home devices</h3><p>Smart plugs, hubs, thermostats and doorbells.</p>
+        <span class="cc-tag">Devices &amp; Accessories</span>
+      </li>
+      <li class="collect-card special reveal" data-group="power" data-keywords="battery batteries lithium li-ion alkaline power bank">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg></span>
+        <h3>Batteries</h3><p>Device and loose batteries. Separate handling required.</p>
+        <span class="cc-tag">Batteries &amp; Appliances</span>
+      </li>
+      <li class="collect-card special reveal" data-group="power" data-keywords="appliance microwave kettle toaster vacuum fridge washer">
+        <span class="cc-icon"><svg class="icon" aria-hidden="true"><use href="#i-appliance"/></svg></span>
+        <h3>Appliances</h3><p>Small and large appliances. Large items need separate handling.</p>
+        <span class="cc-tag">Batteries &amp; Appliances</span>
+      </li>
+    </ul>
+
+    <div class="collect-empty" id="collectEmpty" hidden>
+      <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>
+      <h3>No matching categories</h3>
+      <p>We couldn't find “<span id="emptyTerm"></span>” in this group. Try a broader word like “computer” or “cable”, or reset the filters. If you have something unusual, mention it in the notes of a pickup request.</p>
+      <button class="btn btn-dark" type="button" id="collectReset">
+        <svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Reset search &amp; filters
+      </button>
+    </div>
+
+    <div class="notice reveal" role="note">
+      <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+      <p><strong>Batteries and large appliances require separate handling.</strong> Please tape battery terminals, keep damaged or swollen batteries out of collection boxes, and request a pickup for large appliances so we can plan the right transport.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     Interactive sorting demonstration
+     ========================================================= -->
+<section class="section sort" id="sorting" aria-labelledby="sortTitle">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Simulated sorting demonstration</p>
+      <h2 class="section-title" id="sortTitle">Watch an item find its bin</h2>
+      <p class="section-lede">Pick a sample item and run the station. This animation shows the idea behind camera-assisted sorting; nothing is actually analysed.</p>
+    </div>
+
+    <div class="sort-grid">
+      <div class="sort-panel reveal">
+        <fieldset>
+          <legend>1. Choose a sample item</legend>
+          <div class="samples">
+            <div class="sample"><input type="radio" name="sample" id="s-phone" value="phone" checked><label for="s-phone"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Phone</label></div>
+            <div class="sample"><input type="radio" name="sample" id="s-laptop" value="laptop"><label for="s-laptop"><svg class="icon" aria-hidden="true"><use href="#i-laptop"/></svg>Laptop</label></div>
+            <div class="sample"><input type="radio" name="sample" id="s-board" value="board"><label for="s-board"><svg class="icon" aria-hidden="true"><use href="#i-motherboard"/></svg>Motherboard</label></div>
+            <div class="sample"><input type="radio" name="sample" id="s-cable" value="cable"><label for="s-cable"><svg class="icon" aria-hidden="true"><use href="#i-cable"/></svg>Cable</label></div>
+            <div class="sample"><input type="radio" name="sample" id="s-battery" value="battery"><label for="s-battery"><svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg>Battery</label></div>
+          </div>
+        </fieldset>
+        <p style="font-weight:800;margin:0 0 12px">2. Run the station</p>
+        <div class="sort-actions">
+          <button class="btn btn-primary" type="button" id="sortStart">
+            <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Start Sorting Demo
+          </button>
+          <button class="btn btn-ghost-light" type="button" id="sortReset">
+            <svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Reset
+          </button>
+        </div>
+        <p class="sort-status" id="sortStatus" role="status" aria-live="polite">Ready. Choose an item, then start the demo.</p>
+        <p class="sort-disclaimer">Appearance alone can't confirm specifications or working condition. In the proposed process, every suggestion is checked by a person and items are tested before resale.</p>
+      </div>
+
+      <div class="station reveal" id="station" style="--d:120ms">
+        <span class="station-label"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>Simulated sorting demonstration</span>
+        <div class="station-top" id="stationTop">
+          <div class="scanner" id="scanner" aria-hidden="true">
+            <span class="scanner-cam"></span>
+            <span class="scanner-tag">Camera zone</span>
+            <span class="scan-line"></span>
+          </div>
+          <div class="belt" id="belt" aria-hidden="true"></div>
+        </div>
+        <div class="demo-item no-trans" id="demoItem" aria-hidden="true"><svg class="icon"><use href="#i-phone"/></svg></div>
+
+        <div class="readout" id="readout">
+          <p class="readout-k">Suggested category</p>
+          <p class="readout-v" id="readoutValue">Awaiting item</p>
+          <p class="readout-note" id="readoutNote">The camera zone will suggest a category from visible features.</p>
+        </div>
+
+        <div class="bins" id="bins">
+          <div class="bin" data-bin="phones"><span class="bin-name">Phones</span><span class="bin-sub">&amp; mobile</span><span class="bin-count" aria-label="Phones bin: 0 items">0</span></div>
+          <div class="bin" data-bin="laptops"><span class="bin-name">Laptops</span><span class="bin-sub">notebooks</span><span class="bin-count" aria-label="Laptops bin: 0 items">0</span></div>
+          <div class="bin" data-bin="boards"><span class="bin-name">Boards</span><span class="bin-sub">&amp; components</span><span class="bin-count" aria-label="Boards bin: 0 items">0</span></div>
+          <div class="bin" data-bin="cables"><span class="bin-name">Cables</span><span class="bin-sub">by type</span><span class="bin-count" aria-label="Cables bin: 0 items">0</span></div>
+          <div class="bin battery" data-bin="batteries"><span class="bin-name">Batteries</span><span class="bin-sub">separate handling</span><span class="bin-count" aria-label="Batteries bin: 0 items">0</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     Marketplace preview
+     ========================================================= -->
+<section class="section" id="marketplace" aria-labelledby="marketTitle">
+  <div class="wrap">
+    <div class="market-head">
+      <div class="section-head reveal">
+        <p class="eyebrow">Marketplace preview</p>
+        <h2 class="section-title" id="marketTitle">Sorted lots, ready for recovery partners</h2>
+      </div>
+      <p class="note reveal">These listings are demonstration examples showing how batches could be presented to buyers. No real inventory or prices are shown.</p>
+    </div>
+
+    <div class="lots">
+      <!-- Lot 1 -->
+      <article class="lot reveal" data-lot-card="laptops">
+        <div class="lot-art-wrap">
+          <span class="demo-badge">Demo example</span>
+          <svg class="lot-art" viewBox="0 0 300 170" aria-hidden="true">
+            <rect width="300" height="170" fill="#efece3"/>
+            <circle cx="236" cy="40" r="46" fill="#e9f8c4"/>
+            <g transform="translate(70 118)">
+              <rect x="0" y="0" width="150" height="14" rx="4" fill="#17191a"/>
+              <rect x="6" y="-16" width="138" height="14" rx="4" fill="#3a403d"/>
+              <rect x="12" y="-32" width="126" height="14" rx="4" fill="#17191a"/>
+              <path d="M30 14v6M120 14v6" stroke="#17191a" stroke-width="4" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(120 34)">
+              <rect x="0" y="0" width="92" height="58" rx="5" fill="#17191a"/>
+              <rect x="6" y="6" width="80" height="44" rx="2" fill="#2a7a52"/>
+              <path d="M38 28l7 7 12-14" stroke="#a6d62a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M-10 58h112l-8 10H-2z" fill="#3a403d"/>
+            </g>
+            <rect x="20" y="138" width="64" height="18" rx="9" fill="#17191a"/>
+            <text x="52" y="151" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#a6d62a">LOT A</text>
+          </svg>
+        </div>
+        <div class="lot-body">
+          <p class="lot-cat">Laptops</p>
+          <h3>Laptop collection</h3>
+          <ul>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Mixed brands, grouped by screen size</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Chargers bagged separately when available</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Working condition not tested</li>
+          </ul>
+          <button class="btn btn-dark btn-sm" type="button" data-lot="laptops">View Sample Lot <svg class="icon icon-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+      </article>
+
+      <!-- Lot 2 -->
+      <article class="lot reveal" data-lot-card="boards" style="--d:100ms">
+        <div class="lot-art-wrap">
+          <span class="demo-badge">Demo example</span>
+          <svg class="lot-art" viewBox="0 0 300 170" aria-hidden="true">
+            <rect width="300" height="170" fill="#efece3"/>
+            <circle cx="60" cy="40" r="44" fill="#e9f8c4"/>
+            <g transform="translate(150 86) rotate(-8)">
+              <rect x="-80" y="-52" width="120" height="96" rx="6" fill="#2a7a52" stroke="#17191a" stroke-width="3"/>
+              <rect x="-62" y="-36" width="34" height="34" rx="3" fill="#17191a"/>
+              <rect x="-54" y="-28" width="18" height="18" rx="2" fill="#a6d62a"/>
+              <path d="M-16 -36h44M-16 -26h44M-16 -16h44M-62 16h90M-62 28h60" stroke="#a6d62a" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+            </g>
+            <g transform="translate(190 96) rotate(6)">
+              <rect x="-20" y="-46" width="110" height="88" rx="6" fill="#1d5a3c" stroke="#17191a" stroke-width="3"/>
+              <rect x="-4" y="-32" width="30" height="30" rx="3" fill="#17191a"/>
+              <rect x="3" y="-25" width="16" height="16" rx="2" fill="#a6d62a"/>
+              <path d="M38 -32h38M38 -22h38M-4 12h80M-4 24h56" stroke="#e9f8c4" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+            </g>
+            <rect x="216" y="138" width="64" height="18" rx="9" fill="#17191a"/>
+            <text x="248" y="151" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#a6d62a">LOT B</text>
+          </svg>
+        </div>
+        <div class="lot-body">
+          <p class="lot-cat">Computers &amp; Components</p>
+          <h3>Assorted motherboards</h3>
+          <ul>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Desktop boards labelled by approximate age</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Grouped by form factor</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Laptop boards kept in a separate lot</li>
+          </ul>
+          <button class="btn btn-dark btn-sm" type="button" data-lot="boards">View Sample Lot <svg class="icon icon-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+      </article>
+
+      <!-- Lot 3 -->
+      <article class="lot reveal" data-lot-card="cables" style="--d:200ms">
+        <div class="lot-art-wrap">
+          <span class="demo-badge">Demo example</span>
+          <svg class="lot-art" viewBox="0 0 300 170" aria-hidden="true">
+            <rect width="300" height="170" fill="#efece3"/>
+            <circle cx="250" cy="130" r="50" fill="#e9f8c4"/>
+            <g fill="none" stroke-linecap="round">
+              <g transform="translate(80 84)"><circle r="34" stroke="#17191a" stroke-width="7"/><circle r="22" stroke="#17191a" stroke-width="7"/><rect x="-10" y="-44" width="20" height="16" rx="3" fill="#a6d62a" stroke="#17191a" stroke-width="2"/></g>
+              <g transform="translate(160 92)"><circle r="30" stroke="#1d5a3c" stroke-width="7"/><circle r="18" stroke="#1d5a3c" stroke-width="7"/><rect x="-10" y="-40" width="20" height="16" rx="3" fill="#f8f6f0" stroke="#17191a" stroke-width="2"/></g>
+              <g transform="translate(232 78)"><circle r="28" stroke="#3a403d" stroke-width="6"/><circle r="17" stroke="#3a403d" stroke-width="6"/><rect x="-10" y="-38" width="20" height="16" rx="3" fill="#a6d62a" stroke="#17191a" stroke-width="2"/></g>
+            </g>
+            <rect x="20" y="138" width="64" height="18" rx="9" fill="#17191a"/>
+            <text x="52" y="151" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#a6d62a">LOT C</text>
+          </svg>
+        </div>
+        <div class="lot-body">
+          <p class="lot-cat">Cables</p>
+          <h3>Sorted cables</h3>
+          <ul>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Bundled by type: power, video, USB, network</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Each bundle tagged and coiled</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Adapters kept in a separate bag</li>
+          </ul>
+          <button class="btn btn-dark btn-sm" type="button" data-lot="cables">View Sample Lot <svg class="icon icon-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     Value estimator (placeholder rates — demonstration only)
+     ========================================================= -->
+<section class="section estimate" id="estimate" aria-labelledby="estTitle">
+  <div class="wrap">
+    <div class="est-head">
+      <div class="section-head reveal">
+        <p class="eyebrow">Value estimator</p>
+        <h2 class="section-title" id="estTitle">Why sorting creates value</h2>
+        <p class="section-lede">See what a collected batch could sell for to recovery buyers once it's sorted into labelled lots, compared with selling it as one mixed load. Drop-offs and pickups are free for you; this is the value our marketplace would generate from them.</p>
+      </div>
+      <span class="demo-badge reveal">Demo · placeholder rates</span>
+    </div>
+
+    <div class="est-grid">
+      <form class="est-panel reveal" id="estForm" novalidate>
+        <div class="est-toolbar">
+          <div class="presets" role="group" aria-label="Load an example batch">
+            <span class="lbl">Try an example:</span>
+            <button class="chip" type="button" data-preset="home">Home clear-out</button>
+            <button class="chip" type="button" data-preset="office">Small office</button>
+            <button class="chip" type="button" data-preset="condo">Condo box · 1 month</button>
+            <button class="chip" type="button" data-preset="clear">Clear</button>
+          </div>
+          <div class="unit-toggle" role="group" aria-label="Weight unit">
+            <button type="button" data-unit="kg" aria-pressed="true">kg</button>
+            <button type="button" data-unit="lb" aria-pressed="false">lb</button>
+          </div>
+        </div>
+
+        <div class="est-cols" aria-hidden="true"><span>Category</span><span>Weight</span><span>Rate · CA$/kg</span></div>
+        <div class="est-rows" id="estRows"></div>
+        <noscript><p>The estimator needs JavaScript to calculate results.</p></noscript>
+
+        <details class="est-assume">
+          <summary>Assumptions <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <div class="assume-grid">
+            <div>
+              <label for="estMixedRate">Unsorted (mixed) rate, CA$/kg</label>
+              <div class="num-input rate"><span class="prefix">$</span><input id="estMixedRate" type="number" min="0" step="0.05" inputmode="decimal"></div>
+            </div>
+            <div>
+              <label for="estSpread">Uncertainty range (±%)</label>
+              <div class="num-input"><input id="estSpread" type="number" min="0" max="90" step="5" inputmode="numeric"><span class="suffix">%</span></div>
+            </div>
+            <button class="btn btn-ghost btn-sm" type="button" id="estResetRates">
+              <svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Restore placeholder rates
+            </button>
+          </div>
+        </details>
+      </form>
+
+      <aside class="est-results reveal" style="--d:120ms" aria-labelledby="estResultTitle">
+        <p class="est-k" id="estResultTitle">Estimated sale value to recovery buyers (CAD)</p>
+        <p class="est-big" id="estSorted">$0</p>
+        <p class="est-range" id="estRange">Enter weights or load an example to see an estimate.</p>
+
+        <div class="compare" aria-hidden="true">
+          <div class="cmp-row">
+            <div class="cmp-top"><span>Sold mixed</span><span id="estMixedVal">$0</span></div>
+            <div class="cmp-track"><div class="cmp-bar mixed" id="estMixedBar"></div></div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-top"><span>Sorted into lots</span><span id="estSortedVal">$0</span></div>
+            <div class="cmp-track"><div class="cmp-bar sorted" id="estSortedBar"></div></div>
+          </div>
+        </div>
+
+        <div class="est-uplift" id="estUplift" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>
+          <span id="estUpliftText"></span>
+        </div>
+
+        <div class="est-stats">
+          <div class="est-stat"><b id="estWeight">0 kg</b><span>Total weight</span></div>
+          <div class="est-stat"><b id="estLots">0</b><span>Sorted lots</span></div>
+          <div class="est-stat"><b id="estSeparate">0 kg</b><span>Handled separately</span></div>
+        </div>
+
+        <div class="breakdown">
+          <h3>Estimated value by lot</h3>
+          <ul class="bd-list" id="estBreakdown"></ul>
+          <p class="est-empty" id="estEmpty">No lots yet. Add a weight to any category.</p>
+        </div>
+
+        <p class="sr-only" id="estLive" aria-live="polite"></p>
+        <p class="est-note">This is gross sale value before collection, sorting and handling costs, not a payment to the person dropping off. Demonstration estimate. Rates are placeholders, not market prices. Real value depends on condition, model, grade, metal prices and buyer quotes. Replace the rates with quotes from recovery partners before relying on any figure.</p>
+        <button class="btn btn-primary" type="button" data-open="pickup">Request a Bulk Pickup
+          <svg class="icon icon-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </button>
+      </aside>
+    </div>
+  </div>
+</section>
+<div class="est-tip" id="estTip" role="tooltip"></div>
+
+<!-- =========================================================
+     Pickup band
+     ========================================================= -->
+<section class="section" style="padding-top:0" aria-labelledby="pickupBandTitle">
+  <div class="wrap">
+    <div class="pickup-band reveal">
+      <div>
+        <p class="eyebrow">Bulk pickup</p>
+        <h2 id="pickupBandTitle">Moving, renovating, or clearing out an office?</h2>
+        <p>Tell us roughly what you have. In the proposed service, we'd confirm a date and collect everything at no charge.</p>
+        <button class="btn btn-dark" type="button" data-open="pickup">Request a Bulk Pickup
+          <svg class="icon icon-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </button>
+      </div>
+      <ol class="pickup-steps">
+        <li><span class="n">1</span>Share what you have and how much</li>
+        <li><span class="n">2</span>Pick a preferred collection date</li>
+        <li><span class="n">3</span>We collect, sort and find it a new home</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     FAQ
+     ========================================================= -->
+<section class="section" id="faq" style="padding-top:0" aria-labelledby="faqTitle">
+  <div class="wrap faq-grid">
+    <div class="section-head reveal">
+      <p class="eyebrow">FAQ</p>
+      <h2 class="section-title" id="faqTitle">Good questions</h2>
+      <p class="section-lede">The essentials about what we accept and how items are handled.</p>
+    </div>
+    <div class="faq-list reveal">
+      <div class="faq-item">
+        <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-1" id="faq-1-btn">What items do you accept?<span class="chev"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></button></h3>
+        <div class="faq-a" id="faq-1" role="region" aria-labelledby="faq-1-btn"><div>
+          <p>Most consumer and business electronics: computers and components, phones, monitors, cables, peripherals, networking gear, speakers, cameras, smart home devices and more. See the full list in <a href="#collect">What We Collect</a>. If you're unsure about an item, add it to the notes in a pickup request.</p>
+        </div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-2" id="faq-2-btn">How does bulk pickup work?<span class="chev"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></button></h3>
+        <div class="faq-a" id="faq-2" role="region" aria-labelledby="faq-2-btn"><div>
+          <p>Fill in the pickup request with the type and approximate quantity of electronics and a preferred date. In the proposed service, we'd confirm the details with you and collect at no charge. On this website the form is a demonstration only, and no pickup is booked.</p>
+        </div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-3" id="faq-3-btn">Can I include batteries?<span class="chev"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></button></h3>
+        <div class="faq-a" id="faq-3" role="region" aria-labelledby="faq-3-btn"><div>
+          <p>Yes, but batteries need separate handling. Tape the terminals of loose batteries and keep them apart from other items. Never put damaged, swollen or leaking batteries in a collection box; mention them in a pickup request so they can be handled safely.</p>
+        </div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-4" id="faq-4-btn">What about personal data on my devices?<span class="chev"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></button></h3>
+        <div class="faq-a" id="faq-4" role="region" aria-labelledby="faq-4-btn"><div>
+          <p>Before handing over any device, back up what you need, sign out of your accounts and perform a factory reset where possible. In the proposed service, storage devices would be wiped or physically destroyed before any reuse, and we'd publish the exact process before launch.</p>
+          <p>This demo website doesn't send or store the information you type into its forms.</p>
+        </div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-5" id="faq-5-btn">Is O Scrap operating today?<span class="chev"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></button></h3>
+        <div class="faq-a" id="faq-5" role="region" aria-labelledby="faq-5-btn"><div>
+          <p>Not yet. O Scrap is a hackathon concept. The collection boxes, pickups, sorting station and marketplace on this page are simulated to show how the service could work.</p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     Final call to action
+     ========================================================= -->
+<section class="section final" aria-labelledby="finalTitle">
+  <svg class="final-rings" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <circle class="r1" cx="600" cy="300" r="220"/>
+    <circle class="r2" cx="600" cy="300" r="320"/>
+    <circle class="r1" cx="600" cy="300" r="430"/>
+  </svg>
+  <div class="wrap final-inner reveal">
+    <h2 id="finalTitle">Clear your space. <span>Keep electronics in circulation.</span></h2>
+    <p>Got a drawer of old chargers or a storage room full of equipment? Start with a pickup request.</p>
+    <div class="final-ctas">
+      <button class="btn btn-primary" type="button" data-open="pickup">Request Pickup
+        <svg class="icon icon-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </button>
+      <a class="btn btn-ghost-light" href="#how">See how it works</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <a class="wordmark" href="#top" aria-label="O Scrap, back to top">
+      <svg class="logo" aria-hidden="true"><use href="#logo-oscrap"/></svg>
+    </a>
+    <p>O Scrap is a hackathon concept. Pickups, sorting and marketplace listings on this site are simulated, and no personal information is collected.</p>
+    <ul class="footer-links">
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#collect">What We Collect</a></li>
+      <li><a href="#marketplace">Marketplace</a></li>
+      <li><a href="#estimate">Estimator</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+  </div>
+</footer>
+
+<!-- =========================================================
+     Modal: sample lot details
+     ========================================================= -->
+<dialog class="modal" id="lotModal" aria-labelledby="lotTitle">
+  <div class="modal-panel">
+    <button class="modal-x" type="button" data-close aria-label="Close sample lot details"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <div class="lot-modal-art" id="lotArt"></div>
+    <div class="lot-meta">
+      <span class="demo-badge">Demonstration example</span>
+      <span class="lot-id" id="lotId"></span>
+    </div>
+    <p class="lot-cat" id="lotCategory" style="margin:0 0 6px;font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--forest-2)"></p>
+    <h2 id="lotTitle" tabindex="-1">Sample lot</h2>
+    <p class="modal-lede" id="lotSummary"></p>
+    <h3>Sample contents</h3>
+    <ul class="check-list" id="lotContents"></ul>
+    <h3>Lot details</h3>
+    <dl class="lot-dl" id="lotDetails"></dl>
+    <p class="fine">This listing is illustrative. No inventory, pricing or transactions exist on this site.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" data-close>Close</button>
+      <button class="btn btn-primary" type="button" data-open="pickup">Request a Bulk Pickup</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- =========================================================
+     Modal: pickup request form (demo only — nothing is sent or stored)
+     ========================================================= -->
+<dialog class="modal" id="pickupModal" aria-labelledby="pickupTitle">
+  <div class="modal-panel">
+    <button class="modal-x" type="button" data-close aria-label="Close pickup request"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+
+    <div id="pickupFormView">
+      <p class="eyebrow">Bulk pickup · Demo</p>
+      <h2 id="pickupTitle">Request a bulk pickup</h2>
+      <p class="modal-lede">Tell us what you'd like collected. Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
+
+      <form id="pickupForm" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-name">Name <span class="req" aria-hidden="true">*</span></label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name">
+            <p class="field-error" id="e-name"></p>
+          </div>
+          <div class="field">
+            <label for="f-email">Email <span class="req" aria-hidden="true">*</span></label>
+            <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="e-email">
+            <p class="field-error" id="e-email"></p>
+          </div>
+
+          <fieldset class="field full" id="f-type" aria-describedby="e-type">
+            <legend>Household or business <span class="req" aria-hidden="true">*</span></legend>
+            <div class="seg" id="typeSeg">
+              <label><input type="radio" name="type" value="Household" required> Household</label>
+              <label><input type="radio" name="type" value="Business or organization"> Business or organization</label>
+            </div>
+            <p class="field-error" id="e-type"></p>
+          </fieldset>
+
+          <div class="field">
+            <label for="f-category">Electronics category <span class="req" aria-hidden="true">*</span></label>
+            <select id="f-category" name="category" required aria-describedby="e-category">
+              <option value="">Choose a category</option>
+              <option>Mixed electronics</option>
+              <option>Computers &amp; components</option>
+              <option>Laptops</option>
+              <option>Phones &amp; tablets</option>
+              <option>Monitors &amp; displays</option>
+              <option>Cables &amp; peripherals</option>
+              <option>Networking &amp; server equipment</option>
+              <option>Audio, cameras &amp; smart home</option>
+              <option>Batteries (separate handling)</option>
+              <option>Appliances (separate handling)</option>
+            </select>
+            <p class="field-error" id="e-category"></p>
+          </div>
+          <div class="field">
+            <label for="f-qty">Approximate quantity <span class="req" aria-hidden="true">*</span></label>
+            <select id="f-qty" name="quantity" required aria-describedby="e-qty">
+              <option value="">Choose an amount</option>
+              <option>A few items (1–10)</option>
+              <option>A box or two (11–50)</option>
+              <option>Several boxes (51–200)</option>
+              <option>Large clear-out (200+)</option>
+            </select>
+            <p class="field-error" id="e-qty"></p>
+          </div>
+
+          <div class="field full">
+            <label for="f-date">Preferred collection date <span class="req" aria-hidden="true">*</span></label>
+            <input id="f-date" name="date" type="date" required aria-describedby="e-date">
+            <p class="field-error" id="e-date"></p>
+          </div>
+
+          <div class="field full">
+            <label for="f-notes">Notes <span class="opt">(optional)</span></label>
+            <textarea id="f-notes" name="notes" maxlength="500" placeholder="Access details, unusual items, batteries, anything else we should know"></textarea>
+          </div>
+        </div>
+
+        <p class="privacy-note"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>This is a demonstration. Nothing you enter is sent anywhere or saved, and the form clears after submission.</p>
+
+        <div class="form-actions">
+          <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+          <button class="btn btn-primary" type="submit">Submit demo request</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="form-success" id="pickupSuccess" hidden>
+      <div class="success-mark"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2 id="successTitle" tabindex="-1">Demo request complete. No pickup has been booked.</h2>
+      <p>This was a simulation. Your details weren't sent or saved, and the form has been cleared.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" id="pickupAgain">Start a new demo request</button>
+        <button class="btn btn-dark" type="button" data-close>Close</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduceMotion = () => motionQuery.matches;
+
+  /* -------------------------------------------------------
+     Header: shadow on scroll + mobile menu
+     ------------------------------------------------------- */
+  const header = $('.site-header');
+  const navToggle = $('.nav-toggle');
+  const navMenu = $('#navMenu');
+
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  function setMenu(open) {
+    navMenu.classList.toggle('open', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+    navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+  navToggle.addEventListener('click', () => setMenu(navToggle.getAttribute('aria-expanded') !== 'true'));
+  navMenu.addEventListener('click', (e) => { if (e.target.closest('a, button')) setMenu(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && navMenu.classList.contains('open')) { setMenu(false); navToggle.focus(); }
+  });
+  document.addEventListener('click', (e) => {
+    if (navMenu.classList.contains('open') && !e.target.closest('.nav')) setMenu(false);
+  });
+  window.matchMedia('(min-width: 1021px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
+
+  /* -------------------------------------------------------
+     Pause / play buttons for looping illustrations
+     ------------------------------------------------------- */
+  $$('[data-pause-target]').forEach((btn) => {
+    const target = document.getElementById(btn.dataset.pauseTarget);
+    btn.addEventListener('click', () => {
+      const paused = target.classList.toggle('paused');
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.querySelector('use').setAttribute('href', paused ? '#i-play' : '#i-pause');
+      btn.querySelector('span').textContent = paused ? 'Play animation' : 'Pause animation';
+    });
+  });
+
+  /* -------------------------------------------------------
+     Scroll reveals
+     ------------------------------------------------------- */
+  const revealEls = $$('.reveal');
+  // Stagger cards in grids a little
+  $$('.collect-card').forEach((c, i) => c.style.setProperty('--d', (i % 4) * 60 + 'ms'));
+
+  if ('IntersectionObserver' in window && !reduceMotion()) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    revealEls.forEach((el) => io.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('in'));
+  }
+
+  /* -------------------------------------------------------
+     What we collect: search + filter chips
+     ------------------------------------------------------- */
+  const grid = $('#collectGrid');
+  const cards = $$('.collect-card', grid);
+  const searchInput = $('#collectSearch');
+  const chips = $$('.chip[data-filter]');
+  const countEl = $('#collectCount');
+  const emptyEl = $('#collectEmpty');
+  const emptyTerm = $('#emptyTerm');
+  const groupNames = { all: 'all groups', computers: 'Computers & Components', devices: 'Devices & Accessories', power: 'Batteries & Appliances' };
+  let activeFilter = 'all';
+  let filterTimer;
+
+  const normalize = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  cards.forEach((card) => {
+    card.dataset.search = normalize(card.textContent + ' ' + (card.dataset.keywords || ''));
+  });
+
+  function applyFilter() {
+    clearTimeout(filterTimer);
+    grid.classList.add('is-updating');
+    filterTimer = setTimeout(() => {
+      const terms = normalize(searchInput.value).split(' ').filter(Boolean);
+      let shown = 0;
+      cards.forEach((card) => {
+        const inGroup = activeFilter === 'all' || card.dataset.group === activeFilter;
+        const matches = terms.every((t) => card.dataset.search.includes(t));
+        const visible = inGroup && matches;
+        card.hidden = !visible;
+        card.classList.add('in');
+        card.classList.remove('enter');
+        if (visible) {
+          card.style.setProperty('--i', shown++);
+          void card.offsetWidth; // restart animation
+          card.classList.add('enter');
+        }
+      });
+      grid.classList.remove('is-updating');
+      emptyEl.hidden = shown > 0;
+      emptyTerm.textContent = searchInput.value.trim() || groupNames[activeFilter];
+      const total = cards.length;
+      countEl.textContent = shown === total
+        ? `Showing all ${total} categories`
+        : shown === 0
+          ? 'No categories match'
+          : `Showing ${shown} of ${total} categories`;
+    }, reduceMotion() ? 0 : 150);
+  }
+
+  searchInput.addEventListener('input', applyFilter);
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    activeFilter = chip.dataset.filter;
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    applyFilter();
+  }));
+  $('#collectReset').addEventListener('click', () => {
+    searchInput.value = '';
+    activeFilter = 'all';
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === 'all')));
+    applyFilter();
+    searchInput.focus();
+  });
+
+  /* -------------------------------------------------------
+     Simulated sorting station
+     ------------------------------------------------------- */
+  const SAMPLES = {
+    phone:   { icon: 'i-phone',       bin: 'phones',    category: 'Phones & mobile devices', cues: 'Slim rectangular body, front glass, camera module.' },
+    laptop:  { icon: 'i-laptop',      bin: 'laptops',   category: 'Laptops',                 cues: 'Hinged clamshell shape, display panel, keyboard deck.' },
+    board:   { icon: 'i-motherboard', bin: 'boards',    category: 'Boards & components',     cues: 'Printed circuit board, CPU socket, memory slots.' },
+    cable:   { icon: 'i-cable',       bin: 'cables',    category: 'Cables',                  cues: 'Flexible cord with a connector at each end.' },
+    battery: { icon: 'i-battery',     bin: 'batteries', category: 'Batteries (separate handling)', cues: 'Cell casing with terminals. Flagged for safe, separate handling.' }
+  };
+  const station = $('#station');
+  const item = $('#demoItem');
+  const scanner = $('#scanner');
+  const belt = $('#belt');
+  const readout = $('#readout');
+  const readoutValue = $('#readoutValue');
+  const readoutNote = $('#readoutNote');
+  const statusEl = $('#sortStatus');
+  const startBtn = $('#sortStart');
+  const resetBtn = $('#sortReset');
+  const radios = $$('input[name="sample"]');
+  const bins = $$('.bin', station);
+  let runId = 0;
+  let running = false;
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion() ? Math.min(ms, 150) : ms));
+  const selectedKey = () => (radios.find((r) => r.checked) || radios[0]).value;
+
+  // Position of an element relative to the station box
+  function rel(el) {
+    const s = station.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height };
+  }
+  function beltY() { return rel(belt).y - item.offsetHeight - 2; }
+  function moveItem(x, y, extra = '') { item.style.transform = `translate(${x}px, ${y}px) ${extra}`; }
+
+  function placeHome() {
+    item.classList.add('no-trans');
+    item.classList.remove('dropping');
+    item.style.opacity = '1';
+    moveItem(14, beltY());
+    void item.offsetWidth;
+    item.classList.remove('no-trans');
+  }
+  function setItemIcon() { item.querySelector('use').setAttribute('href', '#' + SAMPLES[selectedKey()].icon); }
+  function setReadout(value, note, active) {
+    readoutValue.textContent = value;
+    readoutNote.textContent = note;
+    readout.classList.toggle('active', !!active);
+    readoutValue.classList.remove('pop'); void readoutValue.offsetWidth; readoutValue.classList.add('pop');
+  }
+  function setRunning(state) {
+    running = state;
+    startBtn.disabled = state;
+    radios.forEach((r) => { r.disabled = state; });
+  }
+  function clearStationState() {
+    station.classList.remove('running');
+    scanner.classList.remove('scanning', 'matched');
+    bins.forEach((b) => b.classList.remove('hit', 'target'));
+  }
+
+  async function runSort() {
+    if (running) return;
+    const id = ++runId;
+    const s = SAMPLES[selectedKey()];
+    const bin = station.querySelector(`[data-bin="${s.bin}"]`);
+    const alive = () => id === runId;
+    setRunning(true);
+    clearStationState();
+    setItemIcon();
+    placeHome();
+    setReadout('Item on conveyor', 'Moving into the camera zone…', false);
+    statusEl.textContent = 'Item placed on the conveyor.';
+
+    // 1. Into the scanning area
+    await wait(120); if (!alive()) return;
+    station.classList.add('running');
+    const sc = rel(scanner);
+    const size = item.offsetWidth;
+    const y = beltY();
+    moveItem(sc.x + sc.w / 2 - size / 2, y);
+    await wait(950); if (!alive()) return;
+    station.classList.remove('running');
+
+    // 2. Scan line passes over the item
+    scanner.classList.add('scanning');
+    setReadout('Scanning…', 'Looking at visible shape and features.', true);
+    statusEl.textContent = 'Scanning visible features.';
+    await wait(2250); if (!alive()) return;
+    scanner.classList.remove('scanning');
+    scanner.classList.add('matched');
+
+    // 3. Category appears
+    setReadout(s.category, `Visible cues: ${s.cues} Specifications and working condition still need human verification and testing.`, true);
+    statusEl.textContent = `Suggested category: ${s.category}.`;
+    bin.classList.add('target');
+    await wait(1500); if (!alive()) return;
+
+    // 4. Travel to the matching bin, then drop in
+    station.classList.add('running');
+    const b = rel(bin);
+    const bx = b.x + b.w / 2 - size / 2;
+    moveItem(bx, y);
+    await wait(950); if (!alive()) return;
+    station.classList.remove('running');
+    moveItem(bx, y + 20);
+    await wait(200); if (!alive()) return;
+    item.classList.add('dropping');
+    moveItem(bx, b.y - size * 0.15, 'scale(.45)');
+    await wait(560); if (!alive()) return;
+
+    const countEl = $('.bin-count', bin);
+    const n = Number(countEl.textContent) + 1;
+    countEl.textContent = n;
+    countEl.setAttribute('aria-label', `${$('.bin-name', bin).textContent} bin: ${n} item${n === 1 ? '' : 's'}`);
+    bin.classList.remove('hit'); void bin.offsetWidth; bin.classList.add('hit');
+    statusEl.textContent = `Placed in the ${$('.bin-name', bin).textContent} bin, awaiting human verification. Choose another item to keep sorting.`;
+    startBtn.lastChild.textContent = 'Sort Another Item';
+
+    await wait(700); if (!alive()) return;
+    placeHome();
+    item.style.opacity = '0';
+    void item.offsetWidth;
+    item.style.opacity = '1';
+    setRunning(false);
+  }
+
+  function resetSort() {
+    runId++;
+    setRunning(false);
+    clearStationState();
+    bins.forEach((b) => {
+      const c = $('.bin-count', b);
+      c.textContent = '0';
+      c.setAttribute('aria-label', `${$('.bin-name', b).textContent} bin: 0 items`);
+    });
+    setItemIcon();
+    placeHome();
+    setReadout('Awaiting item', 'The camera zone will suggest a category from visible features.', false);
+    statusEl.textContent = 'Station reset. Choose an item, then start the demo.';
+    startBtn.lastChild.textContent = 'Start Sorting Demo';
+  }
+
+  startBtn.addEventListener('click', runSort);
+  resetBtn.addEventListener('click', resetSort);
+  radios.forEach((r) => r.addEventListener('change', () => { if (!running) { setItemIcon(); placeHome(); } }));
+  window.addEventListener('resize', () => { if (!running) placeHome(); });
+  setItemIcon();
+  placeHome();
+
+  /* -------------------------------------------------------
+     Modals (native <dialog> with animated open/close)
+     ------------------------------------------------------- */
+  const pickupModal = $('#pickupModal');
+  const lotModal = $('#lotModal');
+
+  function openDialog(dialog, trigger) {
+    // Switching from one modal to another: return focus to the original trigger
+    const parent = trigger && trigger.closest('dialog');
+    let returnTo = trigger || document.activeElement;
+    if (parent && parent !== dialog) {
+      returnTo = parent._returnTo;
+      parent._returnTo = null;
+      parent.classList.remove('closing');
+      parent.close();
+    }
+    dialog._returnTo = returnTo;
+    document.body.classList.add('modal-open');
+    dialog.showModal();
+    const focusTarget = dialog.querySelector('[data-autofocus]') || dialog.querySelector('h2');
+    if (focusTarget) { focusTarget.setAttribute('tabindex', '-1'); focusTarget.focus(); }
+  }
+
+  function closeDialog(dialog) {
+    if (!dialog.open || dialog.classList.contains('closing')) return;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      dialog.classList.remove('closing');
+      dialog.close();
+    };
+    if (reduceMotion()) { finish(); return; }
+    dialog.classList.add('closing');
+    dialog.querySelector('.modal-panel').addEventListener('animationend', finish, { once: true });
+    setTimeout(finish, 320);
+  }
+
+  $$('dialog.modal').forEach((dialog) => {
+    // Escape: animate the close instead of the instant default
+    dialog.addEventListener('cancel', (e) => { e.preventDefault(); closeDialog(dialog); });
+    // Backdrop click (pointer must start and end on the backdrop)
+    let downOnBackdrop = false;
+    dialog.addEventListener('pointerdown', (e) => { downOnBackdrop = e.target === dialog; });
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog && downOnBackdrop) closeDialog(dialog);
+      if (e.target.closest('[data-close]')) closeDialog(dialog);
+    });
+    dialog.addEventListener('close', () => {
+      if (!document.querySelector('dialog[open]')) document.body.classList.remove('modal-open');
+      const back = dialog._returnTo;
+      dialog._returnTo = null;
+      if (back && document.contains(back)) back.focus();
+    });
+  });
+
+  // Delegated openers
+  document.addEventListener('click', (e) => {
+    const opener = e.target.closest('[data-open="pickup"]');
+    if (opener) { e.preventDefault(); preparePickup(); openDialog(pickupModal, opener); return; }
+    const lotBtn = e.target.closest('[data-lot]');
+    if (lotBtn) { fillLot(lotBtn.dataset.lot); openDialog(lotModal, lotBtn); }
+  });
+
+  /* -------------------------------------------------------
+     Marketplace sample lots (illustrative only)
+     ------------------------------------------------------- */
+  const LOTS = {
+    laptops: {
+      id: 'SAMPLE-LT-01', category: 'Laptops', title: 'Laptop collection',
+      summary: 'A batch of laptops grouped by screen size and approximate age, ready for a refurbisher or recovery company to assess.',
+      contents: ['Mixed brands and models, 13" to 15" screens', 'Units with and without batteries, labelled', 'Chargers bagged separately when available', 'Damaged or incomplete units in a marked sub-group'],
+      details: [['Sorting', 'Camera-assisted category suggestion, confirmed by a person'], ['Condition', 'Visual inspection only. Working condition not tested'], ['Data', 'Storage would be wiped or removed before listing (proposed process)'], ['Price', 'Not shown. Demonstration example']]
+    },
+    boards: {
+      id: 'SAMPLE-MB-02', category: 'Computers & Components', title: 'Assorted motherboards',
+      summary: 'Desktop motherboards sorted by approximate age and form factor, suited to component recovery or parts reuse.',
+      contents: ['ATX and micro-ATX desktop boards', 'Labelled by approximate era and socket family', 'Boards with visible damage flagged separately', 'Laptop boards kept in their own lot'],
+      details: [['Sorting', 'Grouped by form factor, then by approximate age'], ['Condition', 'Untested. Sold as observed'], ['Packaging', 'Anti-static bags, boxed by group (proposed)'], ['Price', 'Not shown. Demonstration example']]
+    },
+    cables: {
+      id: 'SAMPLE-CB-03', category: 'Cables', title: 'Sorted cables',
+      summary: 'Cables bundled by type so a buyer can quickly pick the categories that fit their recovery or resale process.',
+      contents: ['Power cords', 'Video cables: HDMI, DisplayPort, VGA', 'USB cables of various connector types', 'Network (Ethernet) cables', 'Adapters and dongles in a separate bag'],
+      details: [['Sorting', 'Grouped by cable type, each bundle tagged'], ['Condition', 'Visual check for cuts or exposed wire'], ['Quantity', 'Varies by collection. Shown here as an example only'], ['Price', 'Not shown. Demonstration example']]
+    }
+  };
+
+  function fillLot(key) {
+    const lot = LOTS[key];
+    if (!lot) return;
+    $('#lotId').textContent = lot.id;
+    $('#lotCategory').textContent = lot.category;
+    $('#lotTitle').textContent = lot.title;
+    $('#lotSummary').textContent = lot.summary;
+    const art = document.querySelector(`[data-lot-card="${key}"] .lot-art`);
+    const artBox = $('#lotArt');
+    artBox.replaceChildren(art.cloneNode(true));
+    const list = $('#lotContents');
+    list.replaceChildren(...lot.contents.map((text) => {
+      const li = document.createElement('li');
+      li.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>';
+      li.append(document.createTextNode(text));
+      return li;
+    }));
+    const dl = $('#lotDetails');
+    dl.replaceChildren(...lot.details.flatMap(([k, v]) => {
+      const dt = document.createElement('dt'); dt.textContent = k;
+      const dd = document.createElement('dd'); dd.textContent = v;
+      return [dt, dd];
+    }));
+  }
+
+  /* -------------------------------------------------------
+     Pickup form: validation + simulated submission
+     Nothing is transmitted or stored.
+     ------------------------------------------------------- */
+  const form = $('#pickupForm');
+  const formView = $('#pickupFormView');
+  const successView = $('#pickupSuccess');
+  const dateInput = $('#f-date');
+  let attempted = false;
+
+  function todayISO() {
+    const d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 10);
+  }
+
+  const validators = {
+    name: () => form.name.value.trim().length >= 2 || 'Please enter your name.',
+    email: () => {
+      const v = form.email.value.trim();
+      if (!v) return 'Please enter your email address.';
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || 'Please enter a valid email address, like name@example.com.';
+    },
+    type: () => !!form.querySelector('input[name="type"]:checked') || 'Please choose household or business.',
+    category: () => !!form.category.value || 'Please choose an electronics category.',
+    quantity: () => !!form.quantity.value || 'Please choose an approximate quantity.',
+    date: () => {
+      const v = form.date.value;
+      if (!v) return 'Please choose a preferred collection date.';
+      return v >= todayISO() || 'Please choose today or a future date.';
+    }
+  };
+  const fieldMap = {
+    name: { input: '#f-name', error: '#e-name' },
+    email: { input: '#f-email', error: '#e-email' },
+    type: { input: 'input[name="type"]', error: '#e-type' },
+    category: { input: '#f-category', error: '#e-category' },
+    quantity: { input: '#f-qty', error: '#e-qty' },
+    date: { input: '#f-date', error: '#e-date' }
+  };
+
+  function validateField(name) {
+    const result = validators[name]();
+    const ok = result === true;
+    const { input, error } = fieldMap[name];
+    $(error).textContent = ok ? '' : result;
+    if (name === 'type') {
+      $('#typeSeg').classList.toggle('invalid', !ok);
+      $$('input[name="type"]', form).forEach((r) => r.setAttribute('aria-invalid', String(!ok)));
+    } else {
+      $(input).setAttribute('aria-invalid', String(!ok));
+    }
+    return ok;
+  }
+
+  function clearErrors() {
+    Object.keys(fieldMap).forEach((name) => {
+      $(fieldMap[name].error).textContent = '';
+      $$(fieldMap[name].input, form).forEach((el) => el.removeAttribute('aria-invalid'));
+    });
+    $('#typeSeg').classList.remove('invalid');
+  }
+
+  function preparePickup() {
+    dateInput.min = todayISO();
+    if (!successView.hidden) {
+      successView.hidden = true;
+      formView.hidden = false;
+    }
+  }
+
+  form.addEventListener('input', (e) => {
+    if (!attempted) return;
+    const name = e.target.name;
+    if (validators[name]) validateField(name);
+  });
+  form.addEventListener('change', (e) => {
+    if (!attempted) return;
+    const name = e.target.name;
+    if (validators[name]) validateField(name);
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    attempted = true;
+    const results = Object.keys(validators).map((name) => [name, validateField(name)]);
+    const firstBad = results.find(([, ok]) => !ok);
+    if (firstBad) {
+      const sel = fieldMap[firstBad[0]].input;
+      const el = firstBad[0] === 'type' ? form.querySelector('input[name="type"]') : $(sel);
+      el.focus();
+      return;
+    }
+    // Simulated completion: discard everything that was entered
+    form.reset();
+    clearErrors();
+    attempted = false;
+    formView.hidden = true;
+    successView.hidden = false;
+    $('#successTitle').focus();
+  });
+
+  $('#pickupAgain').addEventListener('click', () => {
+    successView.hidden = true;
+    formView.hidden = false;
+    $('#f-name').focus();
+  });
+
+  /* -------------------------------------------------------
+     Value estimator
+     All rates are editable placeholders, not market prices.
+     Weights are entered in the chosen unit; rates are always CA$/kg.
+     ------------------------------------------------------- */
+  const EST_CATS = [
+    { key: 'laptops',    name: 'Laptops',                       note: 'Notebooks, any condition',            icon: 'i-laptop',      rate: 4.00 },
+    { key: 'phones',     name: 'Phones',                        note: 'Smartphones and mobile phones',       icon: 'i-phone',       rate: 8.00 },
+    { key: 'boards',     name: 'Motherboards & circuit boards', note: 'Desktop, laptop and loose boards',    icon: 'i-motherboard', rate: 6.00 },
+    { key: 'components', name: 'RAM & graphics cards',          note: 'Memory modules and GPUs',             icon: 'i-ram',         rate: 10.00 },
+    { key: 'drives',     name: 'Storage drives',                note: 'HDDs and SSDs',                       icon: 'i-drive',       rate: 3.00 },
+    { key: 'cables',     name: 'Cables',                        note: 'Power, video, USB, network',          icon: 'i-cable',       rate: 1.50 },
+    { key: 'psu',        name: 'Power supplies',                note: 'PSUs and adapters',                   icon: 'i-psu',         rate: 0.80 },
+    { key: 'monitors',   name: 'Monitors',                      note: 'Displays of any size',                icon: 'i-monitor',     rate: 0.10 },
+    { key: 'other',      name: 'Other small electronics',       note: 'Peripherals, routers, speakers, cameras, smart home', icon: 'i-peripherals', rate: 0.60 }
+  ];
+  const EST_DEFAULTS = { mixed: 0.40, spread: 25 };
+  // Example batches, in kg
+  const EST_PRESETS = {
+    home:   { laptops: 6, phones: 1.2, drives: 1, cables: 4, psu: 2, monitors: 10, other: 8, separate: 0.5 },
+    office: { laptops: 40, phones: 5, boards: 20, components: 3, drives: 6, cables: 15, psu: 8, monitors: 60, other: 25, separate: 4 },
+    condo:  { laptops: 8, phones: 6, drives: 1, cables: 12, psu: 3, other: 18, separate: 1.5 },
+    clear:  {}
+  };
+  const LB_TO_KG = 0.45359237;
+  const estRowsEl = $('#estRows');
+  const mixedRateEl = $('#estMixedRate');
+  const spreadEl = $('#estSpread');
+  const estTip = $('#estTip');
+  let estUnit = 'kg';
+
+  const cad0 = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
+  const cad2 = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money = (v) => (Math.abs(v) < 100 ? cad2 : cad0).format(v);
+  const fmtWeight = (kg) => {
+    const v = estUnit === 'lb' ? kg / LB_TO_KG : kg;
+    return `${v.toLocaleString('en-CA', { maximumFractionDigits: v < 10 ? 1 : 0 })} ${estUnit}`;
+  };
+  const readNum = (input) => {
+    const v = parseFloat(input.value);
+    return Number.isFinite(v) && v > 0 ? Math.min(v, 1e6) : 0;
+  };
+  const toKg = (v) => (estUnit === 'lb' ? v * LB_TO_KG : v);
+
+  // Build input rows
+  function estRowHTML(c, separate) {
+    return `
+      <div class="est-row${separate ? ' separate' : ''}" data-row="${c.key}">
+        <div class="est-name">
+          <span class="tile"><svg class="icon" aria-hidden="true"><use href="#${c.icon}"/></svg></span>
+          <span><b>${c.name}</b><small>${c.note}</small></span>
+        </div>
+        <div>
+          <label class="mlabel" for="w-${c.key}">${c.name} weight</label>
+          <div class="num-input"><input id="w-${c.key}" data-w="${c.key}" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0"><span class="suffix" data-unit-label>kg</span></div>
+        </div>
+        ${separate
+          ? '<span class="est-na">Not estimated</span>'
+          : `<div>
+              <label class="mlabel" for="r-${c.key}">${c.name} rate, CA$ per kg</label>
+              <div class="num-input rate"><span class="prefix">$</span><input id="r-${c.key}" data-r="${c.key}" type="number" min="0" step="0.05" inputmode="decimal" value="${c.rate.toFixed(2)}"></div>
+            </div>`}
+      </div>`;
+  }
+  estRowsEl.innerHTML = EST_CATS.map((c) => estRowHTML(c, false)).join('') +
+    estRowHTML({ key: 'separate', name: 'Batteries & appliances', note: 'Need separate handling, so not estimated', icon: 'i-battery' }, true);
+  mixedRateEl.value = EST_DEFAULTS.mixed.toFixed(2);
+  spreadEl.value = EST_DEFAULTS.spread;
+
+  // Smoothly count a number up/down
+  function countTo(el, to) {
+    const from = el._val || 0;
+    el._val = to;
+    if (reduceMotion() || from === to) { el.textContent = money(to); return; }
+    const start = performance.now();
+    const dur = 500;
+    cancelAnimationFrame(el._raf);
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = money(from + (to - from) * eased);
+      if (t < 1) el._raf = requestAnimationFrame(step);
+    };
+    el._raf = requestAnimationFrame(step);
+  }
+
+  let liveTimer;
+  function renderEstimate() {
+    const mixedRate = readNum(mixedRateEl);
+    const spread = Math.min(readNum(spreadEl), 90) / 100;
+    const lots = EST_CATS.map((c) => {
+      const kg = toKg(readNum($(`[data-w="${c.key}"]`)));
+      const rate = readNum($(`[data-r="${c.key}"]`));
+      return { ...c, kg, rate, value: kg * rate };
+    }).filter((l) => l.kg > 0);
+    const separateKg = toKg(readNum($('[data-w="separate"]')));
+    const valuedKg = lots.reduce((s, l) => s + l.kg, 0);
+    const sorted = lots.reduce((s, l) => s + l.value, 0);
+    const mixed = valuedKg * mixedRate;
+
+    $$('.est-row', estRowsEl).forEach((row) => {
+      row.classList.toggle('has-weight', readNum($('[data-w]', row)) > 0);
+    });
+
+    countTo($('#estSorted'), sorted);
+    $('#estMixedVal').textContent = money(mixed);
+    $('#estSortedVal').textContent = money(sorted);
+    const max = Math.max(sorted, mixed) || 1;
+    $('#estMixedBar').style.width = (mixed / max * 100) + '%';
+    $('#estSortedBar').style.width = (sorted / max * 100) + '%';
+
+    $('#estRange').textContent = valuedKg > 0
+      ? `Range ${money(sorted * (1 - spread))} to ${money(sorted * (1 + spread))}, assuming ±${Math.round(spread * 100)}% for condition and grade.`
+      : 'Enter weights or load an example to see an estimate.';
+
+    const uplift = sorted - mixed;
+    const upliftEl = $('#estUplift');
+    upliftEl.hidden = !(valuedKg > 0 && mixed > 0);
+    if (!upliftEl.hidden) {
+      $('#estUpliftText').innerHTML = uplift >= 0
+        ? `Sorting adds <strong>${money(uplift)}</strong>, about <strong>${(sorted / mixed).toFixed(1)}×</strong> the mixed value.`
+        : `With these rates, sorting is worth <strong>${money(-uplift)}</strong> less than selling mixed.`;
+    }
+
+    $('#estWeight').textContent = fmtWeight(valuedKg + separateKg);
+    $('#estLots').textContent = lots.length;
+    $('#estSeparate').textContent = fmtWeight(separateKg);
+
+    // Breakdown: one series, sorted by value, labelled directly
+    const bd = $('#estBreakdown');
+    const top = Math.max(...lots.map((l) => l.value), 0) || 1;
+    bd.replaceChildren(...lots.sort((a, b) => b.value - a.value).map((l) => {
+      const li = document.createElement('li');
+      li.className = 'bd-item';
+      li.tabIndex = 0;
+      const tip = `${l.name}: ${fmtWeight(l.kg)} × ${cad2.format(l.rate)}/kg = ${money(l.value)}`;
+      li.dataset.tip = tip;
+      li.setAttribute('aria-label', tip);
+      li.innerHTML = `<div class="bd-top"><span></span><span></span></div><div class="bd-track"><div class="bd-bar"></div></div>`;
+      li.querySelector('.bd-top span').textContent = l.name;
+      li.querySelector('.bd-top span:last-child').textContent = money(l.value);
+      const bar = li.querySelector('.bd-bar');
+      requestAnimationFrame(() => { bar.style.width = (l.value / top * 100) + '%'; });
+      return li;
+    }));
+    $('#estEmpty').hidden = lots.length > 0;
+
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(() => {
+      $('#estLive').textContent = valuedKg > 0
+        ? `Estimated sorted value ${money(sorted)}, compared with ${money(mixed)} sold mixed, across ${lots.length} lot${lots.length === 1 ? '' : 's'}.`
+        : 'No weights entered.';
+    }, 600);
+  }
+
+  $('#estForm').addEventListener('input', renderEstimate);
+  $('#estForm').addEventListener('submit', (e) => e.preventDefault());
+
+  // Example batches
+  $$('[data-preset]').forEach((btn) => btn.addEventListener('click', () => {
+    const preset = EST_PRESETS[btn.dataset.preset];
+    $$('[data-w]', estRowsEl).forEach((input) => {
+      const kg = preset[input.dataset.w] || 0;
+      const v = estUnit === 'lb' ? kg / LB_TO_KG : kg;
+      input.value = kg ? String(Math.round(v * 10) / 10) : '';
+      const row = input.closest('.est-row');
+      row.classList.remove('flash');
+      if (kg) { void row.offsetWidth; row.classList.add('flash'); }
+    });
+    renderEstimate();
+  }));
+
+  // Unit toggle converts the weights already entered
+  $$('[data-unit]').forEach((btn) => btn.addEventListener('click', () => {
+    const next = btn.dataset.unit;
+    if (next === estUnit) return;
+    $$('[data-w]', estRowsEl).forEach((input) => {
+      const v = readNum(input);
+      if (!v) return;
+      const converted = next === 'lb' ? v / LB_TO_KG : v * LB_TO_KG;
+      input.value = String(Math.round(converted * 10) / 10);
+    });
+    estUnit = next;
+    $$('[data-unit]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    $$('[data-unit-label]', estRowsEl).forEach((s) => { s.textContent = next; });
+    renderEstimate();
+  }));
+
+  $('#estResetRates').addEventListener('click', () => {
+    EST_CATS.forEach((c) => { $(`[data-r="${c.key}"]`).value = c.rate.toFixed(2); });
+    mixedRateEl.value = EST_DEFAULTS.mixed.toFixed(2);
+    spreadEl.value = EST_DEFAULTS.spread;
+    renderEstimate();
+  });
+
+  // Hover / focus tooltip for the breakdown bars
+  function showTip(target, x, y) {
+    estTip.textContent = target.dataset.tip;
+    estTip.classList.add('show');
+    const w = estTip.offsetWidth;
+    const h = estTip.offsetHeight;
+    estTip.style.left = Math.max(8, Math.min(x - w / 2, window.innerWidth - w - 8)) + 'px';
+    estTip.style.top = Math.max(8, y - h - 12) + 'px';
+  }
+  const hideTip = () => estTip.classList.remove('show');
+  const bdList = $('#estBreakdown');
+  bdList.addEventListener('pointermove', (e) => {
+    const item = e.target.closest('.bd-item');
+    if (item) showTip(item, e.clientX, e.clientY); else hideTip();
+  });
+  bdList.addEventListener('pointerleave', hideTip);
+  bdList.addEventListener('focusin', (e) => {
+    const item = e.target.closest('.bd-item');
+    if (!item) return;
+    const r = item.getBoundingClientRect();
+    showTip(item, r.left + r.width / 2, r.top);
+  });
+  bdList.addEventListener('focusout', hideTip);
+  window.addEventListener('scroll', hideTip, { passive: true });
+
+  // Start with an example so the section isn't empty
+  $('[data-preset="home"]').click();
+
+  /* -------------------------------------------------------
+     FAQ accordion
+     ------------------------------------------------------- */
+  $$('.faq-q').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      const open = !item.classList.contains('open');
+      item.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    });
+  });
+})();
+</script>
+</body>
+</html>
